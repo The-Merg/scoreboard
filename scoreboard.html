@@ -47,11 +47,16 @@
       background: radial-gradient(circle at 50% 0%, #161e31 0%, #090c13 65%, #05070b 100%);
       position: relative;
       display: grid;
-      grid-template-rows: auto 2fr 1fr;
-      gap: clamp(10px, 1.2vh, 16px);
-      padding: clamp(12px, 1.4vh, 20px) clamp(16px, 1.8vw, 32px);
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(8px, 1vh, 14px);
+      padding: clamp(10px, 1.2vh, 18px) clamp(16px, 1.8vw, 32px);
       box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
       overflow: hidden;
+    }
+
+    /* Individual sport view: Top 2/3 for Standings/Scores + Stat Leaders, Bottom for Ticker */
+    #tv-viewport.view-single-sport {
+      grid-template-rows: auto 1.48fr 0.66fr auto;
     }
 
     /* Individual sport view: Top 2/3 for Standings/Scores + Stat Leaders, Bottom 1/3 for Ticker */
@@ -352,13 +357,13 @@
     <!-- ======================================================================
          BOTTOM TIER: FULL-WIDTH MULTI-LANE BROADCAST NEWS TICKER
          ====================================================================== -->
-    <footer id="news-ticker-footer" class="h-full min-h-[120px] bg-[#0b0f19] border-2 border-[#2a3854] rounded-xl flex items-stretch overflow-hidden shadow-xl transition-all">
+    <footer id="news-ticker-footer" class="bg-[#0b0f19] border-2 border-[#2a3854] rounded-xl flex items-stretch overflow-hidden shadow-xl transition-all shrink-0">
       <!-- Dual-Row Full-Width Broadcast Scrolling Headlines Container -->
-      <div id="news-ticker-lanes" class="w-full overflow-hidden relative flex flex-col justify-evenly divide-y divide-slate-800/90 bg-gradient-to-r from-[#0b0f19] via-[#0e1422] to-[#0b0f19]">
+      <div id="news-ticker-lanes" class="w-full overflow-hidden relative flex flex-col justify-center divide-y divide-slate-800/90 bg-gradient-to-r from-[#0b0f19] via-[#0e1422] to-[#0b0f19]">
         <!-- Row 1: Primary Team Headlines with League/Team Badges -->
-        <div class="flex-1 flex flex-col justify-center overflow-hidden py-1.5">
-          <div class="px-5 mb-1.5 flex items-center gap-2.5 font-condensed text-sm xl:text-base font-bold uppercase tracking-widest text-amber-400">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <div class="flex flex-col justify-center overflow-hidden py-1">
+          <div class="px-5 mb-0.5 flex items-center gap-2 font-condensed text-xs xl:text-sm font-bold uppercase tracking-widest text-amber-400 leading-none">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="ticker-row1-kicker">TOP TEAM HEADLINES</span>
           </div>
           <div class="overflow-hidden w-full">
@@ -368,9 +373,9 @@
           </div>
         </div>
         <!-- Row 2: Secondary Wire & Upcoming Matchup Slate -->
-        <div id="news-ticker-row2-wrap" class="flex-1 flex flex-col justify-center overflow-hidden bg-[#080b13]/85 py-1.5">
-          <div class="px-5 mb-1.5 flex items-center gap-2.5 font-condensed text-sm xl:text-base font-bold uppercase tracking-widest text-sky-400">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <div id="news-ticker-row2-wrap" class="flex flex-col justify-center overflow-hidden bg-[#080b13]/85 py-1">
+          <div class="px-5 mb-0.5 flex items-center gap-2 font-condensed text-xs xl:text-sm font-bold uppercase tracking-widest text-sky-400 leading-none">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
             <span id="ticker-row2-kicker">EXTENDED WIRE &amp; SCHEDULE OUTLOOK</span>
           </div>
           <div class="overflow-hidden w-full">
@@ -1166,12 +1171,16 @@
 
           let numVal = null;
           let rawDisplay = null;
+          let extraSub = null;
+          let extraDetail = null;
 
           if (computeFn) {
             const computed = computeFn(splits, athlete);
             if (!computed || isNaN(computed.numVal)) continue;
             numVal = computed.numVal;
             rawDisplay = computed.displayValue;
+            extraSub = computed.sub || null;
+            extraDetail = computed.detail || null;
           } else {
             const st = getAthleteRegSeasonStat(splits, statNames);
             if (!st) continue;
@@ -1191,20 +1200,23 @@
 
           const isBetter = !best || (lowerIsBetter ? numVal < best.numVal : numVal > best.numVal);
           if (isBetter) {
-            const formatted = decimals !== null
-              ? (decimals === 3 && numVal < 1 ? numVal.toFixed(3).replace(/^0/, '') : numVal.toFixed(decimals))
-              : (rawDisplay ?? String(numVal));
+            const formatted = rawDisplay !== null && rawDisplay !== undefined
+              ? String(rawDisplay)
+              : (decimals !== null
+                ? (decimals === 3 && numVal < 1 ? numVal.toFixed(3).replace(/^0/, '') : numVal.toFixed(decimals))
+                : String(numVal));
             const pos = athlete.position?.abbreviation ? `${athlete.position.abbreviation} • ` : '';
             const jersey = athlete.jersey ? `#${athlete.jersey}` : '';
             best = {
               numVal,
               value: formatted,
               player: athlete.displayName || athlete.shortName || 'Team Leader',
-              sub: `${pos}${jersey}`.trim() || 'Season Leader'
+              sub: extraSub || `${pos}${jersey}`.trim() || 'Season Leader',
+              detail: extraDetail
             };
           }
         }
-        return best ? { value: best.value, player: best.player, sub: best.sub } : null;
+        return best ? { value: best.value, player: best.player, sub: best.sub, detail: best.detail } : null;
       };
 
       if (sport === 'MLB') {
@@ -1345,12 +1357,111 @@
       }
 
       // NFL
-      const passYds = findFromCategories(['passingYards', 'YDS', 'Passing Yards'])
-        || findFromRosterStats(['passingYards'], { decimals: 0 })
-        || { value: '0', player: 'Awaiting Season Stats', sub: 'Passing Yards' };
-      const rushYds = findFromCategories(['rushingYards', 'Rushing Yards'])
-        || findFromRosterStats(['rushingYards'], { decimals: 0 })
-        || { value: '0', player: 'Awaiting Season Stats', sub: 'Rushing Yards' };
+      const passRoster = findFromRosterStats(['passingYards'], {
+        decimals: 0,
+        computeFn: (splits) => {
+          const yds = getAthleteRegSeasonStat(splits, ['passingYards']);
+          if (!yds) return null;
+          const td = getAthleteRegSeasonStat(splits, ['passingTouchdowns'])?.value ?? 0;
+          const intr = getAthleteRegSeasonStat(splits, ['interceptions'])?.value ?? 0;
+          const fmtYds = Number(yds.value).toLocaleString();
+          return {
+            numVal: yds.value,
+            displayValue: fmtYds,
+            sub: `${td} TD • ${intr} INT`,
+            detail: `${fmtYds} YDS (${td} TD, ${intr} INT)`
+          };
+        }
+      });
+      const passCat = findFromCategories(['passingYards', 'YDS', 'Passing Yards']);
+      const passYds = passRoster
+        ? {
+            value: passCat ? passCat.value : passRoster.value,
+            player: passCat ? passCat.player : passRoster.player,
+            sub: passRoster.sub,
+            detail: passCat ? `${passCat.value} YDS (${passRoster.sub.replace(' • ', ', ')})` : passRoster.detail
+          }
+        : (passCat ? { ...passCat, detail: `${passCat.value} YDS` } : { value: '0', player: 'Awaiting Season Stats', sub: 'Passing Yards', detail: '0 YDS (0 TD, 0 INT)' });
+
+      const rushRoster = findFromRosterStats(['rushingYards'], {
+        decimals: 0,
+        computeFn: (splits) => {
+          const yds = getAthleteRegSeasonStat(splits, ['rushingYards']);
+          if (!yds) return null;
+          const car = getAthleteRegSeasonStat(splits, ['rushingAttempts', 'carries', 'attempts'])?.value ?? 0;
+          const td = getAthleteRegSeasonStat(splits, ['rushingTouchdowns'])?.value ?? 0;
+          const fmtYds = Number(yds.value).toLocaleString();
+          return {
+            numVal: yds.value,
+            displayValue: fmtYds,
+            sub: `${car} CAR • ${td} TD`,
+            detail: `${fmtYds} YDS (${car} CAR, ${td} TD)`
+          };
+        }
+      });
+      const rushCat = findFromCategories(['rushingYards', 'Rushing Yards']);
+      const rushYds = rushRoster
+        ? {
+            value: rushCat ? rushCat.value : rushRoster.value,
+            player: rushCat ? rushCat.player : rushRoster.player,
+            sub: rushRoster.sub,
+            detail: rushCat ? `${rushCat.value} YDS (${rushRoster.sub.replace(' • ', ', ')})` : rushRoster.detail
+          }
+        : (rushCat ? { ...rushCat, detail: `${rushCat.value} YDS` } : { value: '0', player: 'Awaiting Season Stats', sub: 'Rushing Yards', detail: '0 YDS (0 CAR, 0 TD)' });
+
+      const recRoster = findFromRosterStats(['receivingYards'], {
+        decimals: 0,
+        computeFn: (splits) => {
+          const yds = getAthleteRegSeasonStat(splits, ['receivingYards']);
+          if (!yds) return null;
+          const rec = getAthleteRegSeasonStat(splits, ['receptions', 'rec'])?.value ?? 0;
+          const td = getAthleteRegSeasonStat(splits, ['receivingTouchdowns'])?.value ?? 0;
+          const fmtYds = Number(yds.value).toLocaleString();
+          return {
+            numVal: yds.value,
+            displayValue: fmtYds,
+            sub: `${rec} REC • ${td} TD`,
+            detail: `${fmtYds} YDS (${rec} REC, ${td} TD)`
+          };
+        }
+      });
+      const recCat = findFromCategories(['receivingYards', 'Receiving Yards']);
+      const recYds = recRoster
+        ? {
+            value: recCat ? recCat.value : recRoster.value,
+            player: recCat ? recCat.player : recRoster.player,
+            sub: recRoster.sub,
+            detail: recCat ? `${recCat.value} YDS (${recRoster.sub.replace(' • ', ', ')})` : recRoster.detail
+          }
+        : (recCat ? { ...recCat, detail: `${recCat.value} YDS` } : { value: '0', player: 'Awaiting Season Stats', sub: 'Receiving Yards', detail: '0 YDS (0 REC, 0 TD)' });
+
+      const defRoster = findFromRosterStats(['totalTackles', 'tackles'], {
+        decimals: 0,
+        computeFn: (splits) => {
+          const tkl = getAthleteRegSeasonStat(splits, ['totalTackles', 'tackles']);
+          if (!tkl) return null;
+          const tfl = getAthleteRegSeasonStat(splits, ['tacklesForLoss', 'tfl'])?.value ?? 0;
+          const solo = getAthleteRegSeasonStat(splits, ['soloTackles', 'solo'])?.value ?? 0;
+          const sck = getAthleteRegSeasonStat(splits, ['sacks', 'sack'])?.value ?? 0;
+          const fmtTkl = Number(tkl.value).toLocaleString();
+          return {
+            numVal: tkl.value,
+            displayValue: fmtTkl,
+            sub: `${tfl} TFL • ${solo} SOLO • ${sck} SCK`,
+            detail: `${fmtTkl} TKL (${tfl} TFL, ${solo} SOLO, ${sck} SCK)`
+          };
+        }
+      });
+      const defCat = findFromCategories(['totalTackles', 'tackles', 'Tackles']);
+      const defStats = defRoster
+        ? {
+            value: defCat ? defCat.value : defRoster.value,
+            player: defCat ? defCat.player : defRoster.player,
+            sub: defRoster.sub,
+            detail: defCat ? `${defCat.value} TKL (${defRoster.sub.replace(/ • /g, ', ')})` : defRoster.detail
+          }
+        : (defCat ? { ...defCat, detail: `${defCat.value} TKL` } : { value: '0', player: 'Awaiting Season Stats', sub: 'Total Tackles', detail: '0 TKL (0 TFL, 0 SOLO, 0 SCK)' });
+
       const tds = findFromCategories(['totalTouchdowns', 'passingTouchdowns', 'rushingTouchdowns', 'TD', 'Touchdowns'])
         || findFromRosterStats(['totalTouchdowns', 'passingTouchdowns', 'rushingTouchdowns', 'receivingTouchdowns'], { decimals: 0 })
         || { value: '0', player: 'Awaiting Season Stats', sub: 'Touchdowns' };
@@ -1363,6 +1474,8 @@
       return [
         { label: 'PASSING YARDS', ...passYds },
         { label: 'RUSHING YARDS', ...rushYds },
+        { label: 'RECEIVING YARDS', ...recYds },
+        { label: 'DEFENSE', ...defStats },
         { label: 'TOUCHDOWNS', ...tds },
         { label: 'INTERCEPTIONS', ...ints },
         { label: 'SACKS', ...sacks }
@@ -2596,7 +2709,7 @@
                   </div>
                 </div>
 
-                <div class="col-span-5 h-full flex flex-col justify-between bg-[#0a0c10] border border-slate-800 rounded-lg px-3 py-2">
+                <div class="col-span-5 flex flex-col items-center justify-between h-full bg-[#0a0c10] border border-slate-800 rounded-lg px-3 py-2">
                   ${rightCabinetHtml}
                 </div>
               </div>
@@ -2627,57 +2740,54 @@
             }
 
             leftBoxHtml = `
-              <div class="bg-gradient-to-br from-[#0b1220] to-[#080c15] border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex flex-col justify-between min-w-0">
+              <div class="h-full bg-gradient-to-br from-[#0b1220] to-[#080c15] border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider shrink-0">
                   <span class="text-slate-400">SEASON STATUS</span>
-                  <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-extrabold text-amber-300">${daysBadge}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[11px] font-extrabold text-amber-300">${daysBadge}</span>
                 </div>
                 <div class="my-auto flex items-center gap-3 py-1 min-w-0">
-                  ${logoImgTag(sport, data.abbr, 'w-8 h-8 object-contain')}
+                  ${logoImgTag(sport, data.abbr, 'w-9 h-9 xl:w-10 xl:h-10 object-contain')}
                   <div class="min-w-0">
-                    <div class="font-condensed text-xl xl:text-2xl font-bold text-white tracking-wide leading-none">OFFSEASON</div>
-                    <div class="text-[11px] font-semibold text-slate-400 truncate mt-1">Roster &amp; Spring Prep Active</div>
+                    <div class="font-condensed text-2xl xl:text-3xl font-bold text-white tracking-wide leading-none">OFFSEASON</div>
+                    <div class="text-xs xl:text-sm font-semibold text-slate-400 truncate mt-1">Roster &amp; Spring Prep Active</div>
                   </div>
                 </div>
-                <div class="h-1 shrink-0"></div>
               </div>
             `;
           } else {
             leftBoxHtml = `
-              <div class="bg-[#090d16] border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex flex-col justify-between min-w-0">
+              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">
                   <span class="truncate">${last.date}</span>
                   <span class="px-2 py-0.5 rounded text-[11px] font-extrabold shrink-0 ml-1 ${last.teamWon ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${last.teamWon ? 'WIN' : 'LOSS'}</span>
                 </div>
-                <div class="my-auto flex items-center justify-between gap-1.5 py-1 min-w-0">
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${logoImgTag(sport, last.away.abbr, 'w-7 h-7 object-contain')}
-                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.away.abbr} <span class="font-led text-2xl xl:text-3xl text-white">${awayScore}</span></span>
+                <div class="my-auto flex items-center justify-between gap-2 py-1 min-w-0">
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${logoImgTag(sport, last.away.abbr, 'w-7 h-7 xl:w-8 xl:h-8 object-contain')}
+                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.away.abbr} <span class="font-led text-2xl xl:text-3xl ${awayScore > homeScore ? 'text-amber-300' : 'text-white'}">${awayScore}</span></span>
                   </div>
-                  <span class="text-slate-600 font-bold text-xs shrink-0">VS</span>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${logoImgTag(sport, last.home.abbr, 'w-7 h-7 object-contain')}
-                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.home.abbr} <span class="font-led text-2xl xl:text-3xl text-amber-300">${homeScore}</span></span>
+                  <span class="text-slate-600 font-bold text-sm shrink-0">VS</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${logoImgTag(sport, last.home.abbr, 'w-7 h-7 xl:w-8 xl:h-8 object-contain')}
+                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.home.abbr} <span class="font-led text-2xl xl:text-3xl ${homeScore > awayScore ? 'text-amber-300' : 'text-white'}">${homeScore}</span></span>
                   </div>
                 </div>
-                <div class="h-1 shrink-0"></div>
               </div>
             `;
           }
 
           matchupHtml = `
-            <div class="h-full grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 h-full">
               ${leftBoxHtml}
-              <div class="bg-[#090d16] border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex flex-col justify-between min-w-0">
+              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider shrink-0">
                   <span class="text-sky-400 shrink-0">${isOffseason && sport === 'MLB' ? 'OPENING DAY' : 'NEXT GAME'}</span>
                   <span class="text-amber-300 truncate ml-2">${data.nextGame.date}</span>
                 </div>
                 <div class="my-auto flex items-center gap-2.5 py-1 min-w-0">
-                  ${nextOppAbbr ? logoImgTag(sport, nextOppAbbr, 'w-7 h-7 xl:w-8 xl:h-8 object-contain') : ''}
+                  ${nextOppAbbr ? logoImgTag(sport, nextOppAbbr, 'w-8 h-8 xl:w-9 xl:h-9 object-contain') : ''}
                   <div class="font-condensed text-xl xl:text-2xl font-bold text-white truncate">${data.nextGame.opponent}</div>
                 </div>
-                <div class="h-1 shrink-0"></div>
               </div>
             </div>
           `;
@@ -2685,25 +2795,69 @@
 
         const isOffseasonCard = !isLive && (data.lastGame?.away?.abbr === '—' || String(data.lastGame?.date || '').includes('OFFSEASON'));
         const gameTopPlayers = data.lastGame?.topPlayers || [];
-        const bottomLeadersHtml = isLive
-          ? `<div class="flex items-center gap-2 w-full min-w-0">
-              <span class="px-1.5 py-0.2 rounded ${sport === 'MLB' ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300' : 'bg-sky-500/20 border border-sky-500/40 text-sky-300'} font-condensed text-[10px] font-bold tracking-wider shrink-0">LAST PLAY</span>
-              <span class="text-slate-200 font-semibold truncate">${data.liveGame.lastPlay || 'Live Game in Progress'}</span>
-            </div>`
-          : (!isOffseasonCard && gameTopPlayers.length > 0)
-            ? gameTopPlayers.map(tp => {
-                let displayName = tp.name;
-                if (sport === 'NFL' && tp.name !== '—') {
-                  const parts = tp.name.trim().split(/\s+/);
-                  displayName = parts.length > 1
-                    ? `${parts[0][0].toUpperCase()}. ${parts[parts.length - 1]}`
-                    : tp.name;
-                }
-                return `<span class="truncate"><strong class="text-sky-400 font-condensed tracking-wider">${tp.label}:</strong> <strong class="text-white">${displayName}</strong> <span class="font-led text-amber-300">(${tp.stat})</span></span>`;
-              }).join('')
-            : data.stats.slice(0, 3).map(st =>
-                `<span class="truncate"><strong class="text-sky-400 font-condensed tracking-wider">${st.label}:</strong> <strong class="text-white">${st.player}</strong> <span class="font-led text-amber-300">(${st.value})</span></span>`
-              ).join('');
+        const seasonLeaderIndices = (sport === 'MLB' && isOffseasonCard)
+          ? [0, 1, 4, 5]
+          : (sport === 'NHL' && isOffseasonCard)
+            ? [0, 1, 3, 2]
+            : [0, 1, 2, 3];
+        const leaderItems = (!isOffseasonCard && gameTopPlayers.length > 0)
+          ? gameTopPlayers.map(tp => {
+              let displayName = tp.name;
+              if (tp.name && tp.name !== '—' && tp.name !== 'None') {
+                const parts = tp.name.trim().split(/\s+/);
+                displayName = parts.length > 1
+                  ? `${parts[0][0].toUpperCase()}. ${parts.slice(1).join(' ')}`
+                  : tp.name;
+              }
+              const statText = (sport === 'NFL' && tp.statLine1)
+                ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
+                : tp.stat;
+              return { label: tp.label, name: displayName, stat: statText };
+            })
+          : seasonLeaderIndices.map(idx => data.stats[idx]).filter(Boolean).map(st => {
+              let labelText = st.label;
+              let statVal = st.detail || st.value;
+              if (sport === 'NHL') {
+                if (st.label === 'GOALS AGAINST AVG') labelText = 'GAA';
+                if (st.label === 'SAVE PERCENTAGE') labelText = 'SAVE %';
+              } else if (sport === 'NBA') {
+                if (st.label === 'POINTS PER GAME') labelText = 'PTS/GAME';
+                if (st.label === 'REBOUNDS PER GAME') labelText = 'REB/GAME';
+                if (st.label === 'ASSISTS PER GAME') labelText = 'ASSISTS/GAME';
+                if (st.label === 'STEALS PER GAME') labelText = 'STLS/GAME';
+              } else if (sport === 'NFL') {
+                if (st.label === 'PASSING YARDS') labelText = 'PASS';
+                if (st.label === 'RUSHING YARDS') labelText = 'RUSH';
+                if (st.label === 'RECEIVING YARDS') labelText = 'REC';
+                if (st.label === 'DEFENSE') labelText = 'DEFENSE';
+              }
+              return {
+                label: labelText,
+                name: st.player,
+                stat: statVal
+              };
+            });
+
+        const bottomLeadersHtml = `
+          <div class="w-full grid grid-cols-2 gap-x-3 gap-y-1">
+            ${leaderItems.map(item => `
+              <div class="bg-[#090d16] border border-slate-800/80 rounded-lg px-2.5 py-0.5 flex flex-col justify-center min-w-0">
+                <div class="text-[11px] xl:text-xs font-condensed font-bold tracking-wider truncate leading-tight">
+                  <span class="text-sky-400 uppercase">${item.label}:</span>
+                  <span class="text-white font-sans font-extrabold ml-1">${item.name}</span>
+                </div>
+                <div class="w-full text-center font-led text-sm xl:text-base font-bold text-amber-300 truncate leading-tight">${item.stat}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        const strkText = String(myStanding.strk || '').toUpperCase();
+        const strkColorClass = strkText.startsWith('L')
+          ? 'text-rose-400'
+          : strkText.startsWith('W')
+            ? 'text-emerald-400'
+            : 'text-slate-400';
 
         return `
           <div
@@ -2711,7 +2865,7 @@
             tabindex="0"
             onclick="switchView('${sport}')"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('${sport}');}"
-            class="dpad-focusable cursor-pointer bg-[#101623]/95 border border-[#24314a] hover:border-sky-400/70 rounded-xl px-4 py-2.5 flex flex-col justify-between shadow-lg transition group min-h-0"
+            class="dpad-focusable cursor-pointer bg-[#101623]/95 border border-[#24314a] hover:border-sky-400/70 rounded-xl px-4 py-2 flex flex-col justify-between shadow-lg transition group min-h-0"
           >
             <div class="flex items-center justify-between border-b border-slate-800/90 pb-1.5 shrink-0">
               <div class="flex items-center gap-3 min-w-0">
@@ -2729,18 +2883,16 @@
 
               <div class="text-right shrink-0 ml-2">
                 <div class="font-led text-lg xl:text-xl font-bold text-white">${recordText}</div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">STREAK: ${myStanding.strk}</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider ${strkColorClass}">STREAK: ${myStanding.strk}</div>
               </div>
             </div>
 
-            <div class="flex-1 py-2 min-h-0 flex flex-col justify-center">
+            <div class="flex-1 py-1.5 min-h-0 flex flex-col justify-center">
               ${matchupHtml}
             </div>
 
-            <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-xs shrink-0">
-              <div class="flex items-center justify-between gap-3 text-slate-300 truncate w-full">
-                ${bottomLeadersHtml}
-              </div>
+            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between shrink-0">
+              ${bottomLeadersHtml}
             </div>
           </div>
         `;
@@ -3562,7 +3714,7 @@
                   ${logoImgTag('MLB', last.away.abbr, 'w-5 h-5 object-contain')}
                   <span class="truncate">${last.away.name}</span>
                 </div>
-                <div class="fenway-tile h-9 text-lg text-amber-300">${last.away.r}</div>
+                <div class="fenway-tile h-9 text-lg ${last.away.r > last.home.r ? 'text-amber-300' : 'text-white'}">${last.away.r}</div>
                 <div class="fenway-tile h-9 text-lg">${last.away.h}</div>
                 <div class="fenway-tile h-9 text-lg">${last.away.e}</div>
 
@@ -3570,7 +3722,7 @@
                   ${logoImgTag('MLB', last.home.abbr, 'w-5 h-5 object-contain')}
                   <span class="truncate">${last.home.name}</span>
                 </div>
-                <div class="fenway-tile h-9 text-lg text-amber-300">${last.home.r}</div>
+                <div class="fenway-tile h-9 text-lg ${last.home.r > last.away.r ? 'text-amber-300' : 'text-white'}">${last.home.r}</div>
                 <div class="fenway-tile h-9 text-lg">${last.home.h}</div>
                 <div class="fenway-tile h-9 text-lg">${last.home.e}</div>
               </div>
@@ -3599,7 +3751,7 @@
                     <div class="bg-[#0d2418] border border-[#254d36] rounded px-2 py-1 min-w-0">
                       <div class="text-[10px] font-condensed font-bold tracking-wider text-emerald-300 uppercase">${tp.label}</div>
                       <div class="text-xs font-bold text-white truncate">${tp.name}</div>
-                      <div class="font-led text-xs text-amber-300 font-bold">${tp.stat}</div>
+                      <div class="font-led text-sm xl:text-base text-amber-300 font-bold">${tp.stat}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -3631,14 +3783,14 @@
                 ${logoImgTag(sport, last.away.abbr, 'w-5 h-5 object-contain')}
                 <span class="font-condensed text-sm xl:text-base font-bold text-slate-300 leading-tight">${last.away.name}</span>
               </div>
-              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.away.score > last.home.score ? 'text-amber-300' : 'text-slate-300'}">${last.away.score}</div>
+              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.away.score > last.home.score ? 'text-amber-300' : 'text-white'}">${last.away.score}</div>
             </div>
             <div class="bg-[#121929] border border-slate-800 rounded-xl px-2.5 py-2 text-center flex flex-col items-center min-w-0">
               <div class="flex items-center justify-center gap-1.5 w-full min-w-0">
                 ${logoImgTag(sport, last.home.abbr, 'w-5 h-5 object-contain')}
                 <span class="font-condensed text-sm xl:text-base font-bold text-slate-300 leading-tight">${last.home.name}</span>
               </div>
-              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.home.score > last.away.score ? 'text-amber-300' : 'text-slate-300'}">${last.home.score}</div>
+              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.home.score > last.away.score ? 'text-amber-300' : 'text-white'}">${last.home.score}</div>
             </div>
           </div>
 
@@ -3662,12 +3814,12 @@
                         <div class="text-xs xl:text-sm font-extrabold text-white truncate mt-1">${displayPlayerName}</div>
                       </div>
                       ${hasTwoLines ? `
-                        <div class="font-led text-xs xl:text-sm font-bold shrink-0 text-right leading-tight">
+                        <div class="font-led text-sm xl:text-base font-bold shrink-0 text-right leading-tight">
                           <div class="text-amber-300">${tp.statLine1}</div>
-                          ${tp.statLine2 ? `<div class="text-amber-200/80 text-[11px] xl:text-xs mt-0.5">${tp.statLine2}</div>` : ''}
+                          ${tp.statLine2 ? `<div class="text-amber-200/80 text-xs xl:text-sm mt-0.5">${tp.statLine2}</div>` : ''}
                         </div>
                       ` : `
-                        <div class="font-led text-lg xl:text-xl font-bold text-amber-300 shrink-0 text-right leading-none">${tp.stat}</div>
+                        <div class="font-led text-xl xl:text-2xl font-bold text-amber-300 shrink-0 text-right leading-none">${tp.stat}</div>
                       `}
                     </div>
                   `;
@@ -3714,21 +3866,24 @@
      */
     function renderStatsGrid(sport, stats) {
       const grid = document.getElementById('stats-grid');
+      const displayStats = sport === 'NFL'
+        ? [stats[0], stats[1], stats[2], stats[3], stats[5], stats[6]].filter(Boolean)
+        : stats;
       const colClass =
-        stats.length === 3 ? 'grid-cols-3' :
-        stats.length === 4 ? 'grid-cols-4' :
-        stats.length === 5 ? 'grid-cols-5' : 'grid-cols-6';
+        displayStats.length === 3 ? 'grid-cols-3' :
+        displayStats.length === 4 ? 'grid-cols-4' :
+        displayStats.length === 5 ? 'grid-cols-5' : 'grid-cols-6';
 
       grid.className = `grid ${colClass} gap-3 flex-1 min-h-0`;
 
-      grid.innerHTML = stats.map((s) => `
+      grid.innerHTML = displayStats.map((s) => `
         <div class="bg-[#121929] border border-[#24314a] rounded-xl px-3 py-2 flex flex-col items-center justify-between text-center shadow-md hover:border-sky-500/50 transition min-h-0">
           <div class="w-full">
             <span class="font-condensed text-xs xl:text-sm font-bold tracking-widest text-sky-400 uppercase truncate block">${s.label}</span>
           </div>
 
           <div class="my-auto flex items-center justify-center">
-            <div class="font-led text-2xl xl:text-3xl font-bold text-white tracking-tight leading-none">${s.value}</div>
+            <div class="font-led text-3xl xl:text-4xl font-bold text-white tracking-tight leading-none">${s.value}</div>
           </div>
 
           <div class="w-full border-t border-slate-800/90 pt-1 flex flex-col items-center justify-center">

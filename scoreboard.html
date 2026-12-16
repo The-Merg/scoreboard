@@ -74,6 +74,73 @@
       pointer-events: none;
       z-index: 50;
       opacity: 0.35;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ==========================================================================
+       AUTHENTIC VINTAGE CRT TELEVISION MODE (TOGGLED VIA SETTINGS)
+       ========================================================================== */
+    @keyframes crtFlicker {
+      0%, 100% { opacity: 0.97; }
+      50% { opacity: 1; }
+    }
+
+    #tv-viewport.crt-mode {
+      border-radius: 36px / 28px;
+      box-shadow:
+        inset 0 0 85px rgba(0, 0, 0, 0.92),
+        inset 0 0 24px rgba(56, 189, 248, 0.08),
+        0 0 0 10px #06080d;
+      filter: contrast(1.08) saturate(1.16) brightness(1.03);
+      animation: crtFlicker 0.14s infinite;
+    }
+
+    /* Deep CRT horizontal scanlines + RGB phosphor triad grille */
+    #tv-viewport.crt-mode::before {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.42) 0px,
+          rgba(0, 0, 0, 0.42) 1.5px,
+          transparent 1.5px,
+          transparent 3.5px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 0, 0, 0.045) 0px,
+          rgba(0, 255, 0, 0.045) 1px,
+          rgba(0, 120, 255, 0.045) 2px,
+          transparent 3px
+        );
+      background-size: 100% 3.5px, 3px 100%;
+      opacity: 0.95;
+      z-index: 60;
+    }
+
+    /* Curved glass reflection & corner tube vignette */
+    #tv-viewport.crt-mode::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 36px / 28px;
+      background:
+        radial-gradient(
+          circle at 50% 45%,
+          rgba(255, 255, 255, 0.035) 0%,
+          rgba(0, 0, 0, 0.14) 68%,
+          rgba(0, 0, 0, 0.72) 100%
+        );
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      z-index: 61;
+    }
+
+    #tv-viewport.crt-mode h1,
+    #tv-viewport.crt-mode h2,
+    #tv-viewport.crt-mode h3,
+    #tv-viewport.crt-mode .font-led,
+    #tv-viewport.crt-mode .font-condensed {
+      text-shadow: 0 0 6px rgba(125, 211, 252, 0.24), -0.6px 0 rgba(255, 45, 85, 0.25), 0.6px 0 rgba(0, 220, 255, 0.25);
     }
 
     /* ==========================================================================
@@ -273,7 +340,7 @@
         </div>
       </div>
 
-      <!-- Center & Right: View/Sport Switcher Tabs + Compact Configuration Gear Button -->
+      <!-- Center & Right: View/Sport Switcher Tabs + Home & Configuration Gear Buttons -->
       <div class="flex items-center gap-2.5 ml-auto">
         <nav aria-label="View and Sport Selector" class="flex items-center gap-1.5 bg-[#080b12] p-1 rounded-xl border border-[#1e2738]">
           <button data-view="ALL" class="view-btn dpad-focusable px-4 py-1.5 rounded-lg font-condensed text-lg font-bold tracking-wider bg-sky-600 text-white shadow">ALL SPORTS</button>
@@ -282,6 +349,13 @@
           <button data-view="NHL" class="view-btn dpad-focusable px-4 py-1.5 rounded-lg font-condensed text-lg font-bold tracking-wider text-slate-400 hover:text-white">NHL</button>
           <button data-view="NFL" class="view-btn dpad-focusable px-4 py-1.5 rounded-lg font-condensed text-lg font-bold tracking-wider text-slate-400 hover:text-white">NFL</button>
         </nav>
+
+        <!-- Compact Home Button (Returns to Project Menu) -->
+        <a id="home-menu-btn" href="https://the-merg.github.io/project-menu/" aria-label="Return to Project Menu" title="Return to Project Menu" class="dpad-focusable flex items-center justify-center p-2.5 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-sky-500/50 hover:bg-sky-500/20 hover:text-sky-200 transition">
+          <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
 
         <!-- Compact Settings Gear Trigger -->
         <button id="settings-open-btn" aria-label="Configure Followed Teams" title="Configure Followed Teams" class="dpad-focusable flex items-center justify-center p-2.5 rounded-xl border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25">
@@ -497,6 +571,29 @@
               </select>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- CRT Screen Display Effect Option -->
+      <div class="px-6 pb-5">
+        <div class="bg-[#131b2e] border border-slate-700/90 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 19v2M6 9h12M6 13h8" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-condensed text-lg font-bold tracking-wide text-white uppercase">CRT TELEVISION MODE</div>
+              <p class="text-xs text-slate-400">Apply classic cathode-ray tube scanlines, RGB phosphor grille, curved bezel, and screen glow.</p>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 cursor-pointer bg-[#090d16] border border-slate-700 rounded-lg px-3.5 py-2">
+            <input id="settings-crt-enabled" type="checkbox" class="dpad-focusable w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200">ENABLE CRT LOOK</span>
+          </label>
         </div>
       </div>
 
@@ -782,10 +879,33 @@
       }
     }
 
+    function loadCrtModeSetting() {
+      try {
+        return localStorage.getItem('tv_dashboard_crt_mode_v1') === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveCrtModeSetting(enabled) {
+      try {
+        localStorage.setItem('tv_dashboard_crt_mode_v1', enabled ? 'true' : 'false');
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function applyCrtModeClass() {
+      const viewport = document.getElementById('tv-viewport');
+      if (!viewport) return;
+      viewport.classList.toggle('crt-mode', Boolean(state.crtMode));
+    }
+
     const state = {
       activeView: 'ALL',
       followedTeams: loadFollowedTeams(),
       autoCycle: loadAutoCycleSettings(),
+      crtMode: loadCrtModeSetting(),
       autoCycleTimeout: null,
       sportDatasets: {},
       previewLive: false,
@@ -3942,6 +4062,9 @@
         const sel = document.getElementById(`settings-autocycle-${v}`);
         if (sel) sel.value = String(state.autoCycle.durations?.[v] ?? 2);
       });
+
+      const crtEnabledEl = document.getElementById('settings-crt-enabled');
+      if (crtEnabledEl) crtEnabledEl.checked = Boolean(state.crtMode);
     }
 
     function previewSettingsTeam(sport, abbr) {
@@ -3979,6 +4102,11 @@
       saveAutoCycleSettings(state.autoCycle);
       startAutoCycleTimer();
 
+      const crtEnabledEl = document.getElementById('settings-crt-enabled');
+      state.crtMode = Boolean(crtEnabledEl?.checked);
+      saveCrtModeSetting(state.crtMode);
+      applyCrtModeClass();
+
       closeSettingsModal();
       refreshAllSportsData();
     }
@@ -3998,6 +4126,9 @@
         const sel = document.getElementById(`settings-autocycle-${v}`);
         if (sel) sel.value = '2';
       });
+
+      const crtEnabledEl = document.getElementById('settings-crt-enabled');
+      if (crtEnabledEl) crtEnabledEl.checked = false;
     }
 
     function startAutoCycleTimer() {
@@ -4125,6 +4256,7 @@
 
     // Boot Dashboard on Scoreboard Overview
     window.addEventListener('DOMContentLoaded', () => {
+      applyCrtModeClass();
       startAutoCycleTimer();
       refreshAllSportsData();
     });

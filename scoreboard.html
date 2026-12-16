@@ -61,7 +61,7 @@
 
     /* Individual sport view: Top 2/3 for Standings/Scores + Stat Leaders, Bottom 1/3 for Ticker */
     #tv-viewport.view-single-sport {
-      grid-template-rows: auto 1.38fr 0.62fr 1fr;
+      grid-template-rows: auto 1.66fr 0.68fr auto;
     }
 
     /* Subtle scanline / broadcast monitor texture */
@@ -270,6 +270,25 @@
       animation: tickerScrollSlow 115s linear infinite;
     }
 
+    @keyframes wireMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .wire-marquee-track {
+      display: inline-flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      white-space: nowrap;
+      width: max-content;
+      animation: wireMarquee 22s linear infinite;
+    }
+
+    .wire-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
     .ticker-track:hover,
     .ticker-track-secondary:hover {
       animation-play-state: paused;
@@ -298,45 +317,131 @@
     <header class="flex flex-wrap items-center justify-between gap-3 bg-[#0f1420]/90 border border-[#232e44] rounded-xl px-5 py-2.5 shadow-lg">
       <!-- Left: Brand & Active Team Identity (with Real Official Logo) -->
       <div class="flex items-center gap-4">
-        <div id="team-logo-wrapper" class="w-12 h-12 rounded-xl flex items-center justify-center bg-[#cc0000] border border-white/25 p-1.5 shadow-inner overflow-hidden shrink-0">
+        <div id="team-logo-wrapper" class="w-16 h-12 rounded-xl flex items-center justify-center bg-[#090d16] border border-red-500/40 p-1 shadow-[0_4px_18px_rgba(220,20,20,0.42),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden shrink-0">
           <img id="header-team-logo" src="https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png" alt="Team Logo" class="hidden w-full h-full object-contain" />
-          <svg id="header-espn-svg" viewBox="0 0 120 40" class="w-full h-auto" aria-label="ESPN Logo">
-            <g fill="#ffffff" transform="skewX(-14)">
-              <!-- E -->
-              <rect x="14" y="8" width="21" height="5.5" />
-              <rect x="14" y="17.25" width="19" height="5.5" />
-              <rect x="14" y="26.5" width="21" height="5.5" />
-              <!-- S -->
-              <rect x="39" y="8" width="21" height="5.5" />
-              <rect x="39" y="13.5" width="6" height="4" />
-              <rect x="39" y="17.25" width="21" height="5.5" />
-              <rect x="54" y="22.75" width="6" height="4" />
-              <rect x="39" y="26.5" width="21" height="5.5" />
-              <!-- P -->
-              <rect x="64" y="8" width="21" height="5.5" />
-              <rect x="64" y="13.5" width="6" height="18.5" />
-              <rect x="79" y="13.5" width="6" height="4" />
-              <rect x="64" y="17.25" width="21" height="5.5" />
-              <!-- N -->
-              <rect x="89" y="8" width="22" height="5.5" />
-              <rect x="89" y="13.5" width="6" height="18.5" />
-              <rect x="105" y="13.5" width="6" height="18.5" />
+          <svg id="header-espn-svg" viewBox="0 0 148 54" class="w-full h-full" aria-label="ESPN 3D Glass Broadcast Logo">
+            <defs>
+              <!-- Dark Metallic Steel-to-Crimson Studio Backdrop -->
+              <linearGradient id="espn-glass-bg" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0b1726" />
+                <stop offset="48%" stop-color="#141822" />
+                <stop offset="100%" stop-color="#5c080c" />
+              </linearGradient>
+
+              <!-- Ambient Blue Corner & Red Top-Right Flare -->
+              <radialGradient id="espn-red-flare" cx="92%" cy="8%" r="65%">
+                <stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.72" />
+                <stop offset="55%" stop-color="#990000" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="espn-blue-flare" cx="8%" cy="95%" r="55%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- 3D Extruded Deep Crimson Glass Fill -->
+              <linearGradient id="espn-extrude-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b0406" />
+                <stop offset="100%" stop-color="#1a0203" />
+              </linearGradient>
+
+              <!-- Translucent Ruby Glass Front Face -->
+              <linearGradient id="espn-glass-face" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#990d14" stop-opacity="0.88" />
+                <stop offset="50%" stop-color="#5e060a" stop-opacity="0.82" />
+                <stop offset="100%" stop-color="#800910" stop-opacity="0.9" />
+              </linearGradient>
+
+              <!-- Glowing Horizontal Laser Beam -->
+              <linearGradient id="espn-beam-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.75" />
+                <stop offset="28%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="65%" stop-color="#ff6b6b" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#ff1e1e" stop-opacity="0.85" />
+              </linearGradient>
+
+              <!-- Neon Edge Glow Filter -->
+              <filter id="espn-neon-glow" x="-15%" y="-15%" width="130%" height="130%">
+                <feGaussianBlur stdDeviation="1.1" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              <!-- Horizontal Cutout Mask -->
+              <mask id="espn-stripe-cutout">
+                <rect x="-20" y="0" width="188" height="54" fill="#ffffff" />
+                <rect x="-20" y="18.2" width="188" height="2.4" fill="#000000" />
+              </mask>
+            </defs>
+
+            <!-- Studio Plate Background & Diagonal Architectural Lines -->
+            <rect x="0" y="0" width="148" height="54" rx="8" fill="url(#espn-glass-bg)" />
+            <rect x="0" y="0" width="148" height="54" rx="8" fill="url(#espn-red-flare)" />
+            <rect x="0" y="0" width="148" height="54" rx="8" fill="url(#espn-blue-flare)" />
+            <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.7">
+              <line x1="28" y1="54" x2="62" y2="0" />
+              <line x1="33" y1="54" x2="67" y2="0" />
+              <line x1="38" y1="54" x2="72" y2="0" />
+              <line x1="74" y1="12" x2="148" y2="12" />
             </g>
-            <!-- Classic ESPN Horizontal Slit -->
-            <rect x="0" y="14.3" width="120" height="2.2" fill="#cc0000" />
+
+            <!-- Layer 1: 3D Extruded Rear Depth Shell -->
+            <g mask="url(#espn-stripe-cutout)" transform="translate(15.5, 2.2) skewX(-14)" fill="url(#espn-extrude-fill)" stroke="#7f1d1d" stroke-width="0.65">
+              <!-- E -->
+              <rect x="4" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="4" y="23.1" width="21.5" height="5.8" rx="0.8" />
+              <rect x="4" y="35.2" width="24" height="5.8" rx="0.8" />
+              <!-- S -->
+              <rect x="33" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="33" y="16.8" width="6.8" height="6.3" />
+              <rect x="33" y="23.1" width="24" height="5.8" rx="0.8" />
+              <rect x="50.2" y="28.9" width="6.8" height="6.3" />
+              <rect x="33" y="35.2" width="24" height="5.8" rx="0.8" />
+              <!-- P -->
+              <rect x="62" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="62" y="16.8" width="6.8" height="24.2" rx="0.6" />
+              <rect x="79.2" y="16.8" width="6.8" height="6.3" />
+              <rect x="62" y="23.1" width="24" height="5.8" rx="0.8" />
+              <!-- N -->
+              <rect x="91" y="11" width="26" height="5.8" rx="0.8" />
+              <rect x="91" y="16.8" width="7" height="24.2" rx="0.6" />
+              <rect x="110" y="16.8" width="7" height="24.2" rx="0.6" />
+            </g>
+
+            <!-- Layer 2: Translucent Crimson Glass Front Face with Glowing Rim -->
+            <g mask="url(#espn-stripe-cutout)" transform="translate(13, 0) skewX(-14)" fill="url(#espn-glass-face)" stroke="#ff6b6b" stroke-width="0.95" filter="url(#espn-neon-glow)">
+              <!-- E -->
+              <rect x="4" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="4" y="23.1" width="21.5" height="5.8" rx="0.8" />
+              <rect x="4" y="35.2" width="24" height="5.8" rx="0.8" />
+              <!-- S -->
+              <rect x="33" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="33" y="16.8" width="6.8" height="6.3" />
+              <rect x="33" y="23.1" width="24" height="5.8" rx="0.8" />
+              <rect x="50.2" y="28.9" width="6.8" height="6.3" />
+              <rect x="33" y="35.2" width="24" height="5.8" rx="0.8" />
+              <!-- P -->
+              <rect x="62" y="11" width="24" height="5.8" rx="0.8" />
+              <rect x="62" y="16.8" width="6.8" height="24.2" rx="0.6" />
+              <rect x="79.2" y="16.8" width="6.8" height="6.3" />
+              <rect x="62" y="23.1" width="24" height="5.8" rx="0.8" />
+              <!-- N -->
+              <rect x="91" y="11" width="26" height="5.8" rx="0.8" />
+              <rect x="91" y="16.8" width="7" height="24.2" rx="0.6" />
+              <rect x="110" y="16.8" width="7" height="24.2" rx="0.6" />
+            </g>
+
+            <!-- Layer 3: Glowing Horizontal Broadcast Light Beam in the Cutout Channel -->
+            <rect x="0" y="19.0" width="148" height="0.9" fill="url(#espn-beam-grad)" opacity="0.9" />
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2.5">
             <h1 id="header-team-name" class="text-xl xl:text-2xl font-extrabold tracking-tight text-white">SCOREBOARD</h1>
             <span id="header-division-tag" class="hidden px-2.5 py-0.5 text-xs font-bold uppercase tracking-widest rounded-md bg-slate-800 text-slate-300 border border-slate-700">MY TEAMS</span>
-            <span id="data-source-pill" class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-700/60">ESPN LIVE FEED</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5 hidden lg:flex items-center gap-3">
-            <span>D-PAD / ARROWS: Navigate Views &amp; Cards</span>
-            <span>•</span>
-            <span>ENTER: Open Sport / Toggle Live Preview</span>
-          </p>
         </div>
       </div>
 
@@ -378,19 +483,19 @@
          SINGLE SPORT VIEW — TOP TIER: DIVISION STANDINGS + DYNAMIC GAME CARD
          ====================================================================== -->
     <section id="single-sport-top" class="hidden grid-cols-12 gap-4 min-h-0 h-full">
-      <!-- Left (5 Columns): Clean Division Standings -->
-      <div class="col-span-5 bg-[#0e131f]/95 border border-[#222d42] rounded-2xl p-3.5 xl:p-4 flex flex-col justify-between shadow-xl min-h-0 overflow-hidden">
+      <!-- Left (4 Columns): Clean Division Standings -->
+      <div class="col-span-4 bg-[#0e131f]/95 border border-[#222d42] rounded-2xl p-3.5 xl:p-4 flex flex-col justify-between shadow-xl min-h-0 overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-1 shrink-0">
-          <div class="flex items-center gap-2.5">
-            <span class="w-1.5 h-4 rounded-full bg-sky-400"></span>
-            <h2 id="standings-title" class="font-condensed text-base xl:text-lg font-bold tracking-wide text-white uppercase">DIVISION STANDINGS</h2>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-1.5 h-4 rounded-full bg-sky-400 shrink-0"></span>
+            <h2 id="standings-title" class="font-condensed text-base xl:text-lg font-bold tracking-wide text-white uppercase truncate">DIVISION STANDINGS</h2>
           </div>
-          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">REGULAR SEASON</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0 ml-2">REG SEASON</span>
         </div>
 
-        <div class="flex-1 overflow-y-auto min-h-0 flex flex-col justify-center">
+        <div class="flex-1 overflow-y-auto min-h-0 flex flex-col justify-start">
           <table class="w-full text-left border-collapse">
-            <thead>
+            <thead class="sticky top-0 bg-[#0e131f] z-10">
               <tr id="standings-thead" class="text-xs xl:text-sm font-condensed font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
                 <!-- Populated dynamically -->
               </tr>
@@ -402,8 +507,8 @@
         </div>
       </div>
 
-      <!-- Right (7 Columns): Dynamic Scoreboard / Schedule Card -->
-      <div id="dynamic-game-card" class="col-span-7 bg-[#101623]/95 border border-[#232f46] rounded-2xl p-4">
+      <!-- Right (8 Columns): Dynamic Scoreboard / Schedule Card -->
+      <div id="dynamic-game-card" class="col-span-8 bg-[#101623]/95 border border-[#232f46] rounded-2xl p-4">
         <!-- Populated dynamically based on Live vs Post/Pre-Game state -->
       </div>
     </section>
@@ -799,7 +904,7 @@
         sportPath: 'basketball',
         leaguePath: 'basketball/nba',
         logoSport: 'nba',
-        statBadges: 'PPG • RPG • APG • SPG (PER GAME)',
+        statBadges: 'PPG • RPG • APG • SPG • 3PM/G',
         defaultTeam: 'NYK'
       },
       NHL: {
@@ -813,7 +918,7 @@
         sportPath: 'football',
         leaguePath: 'football/nfl',
         logoSport: 'nfl',
-        statBadges: 'PASS YDS • RUSH YDS • TD • INT • SACK',
+        statBadges: 'PASS YDS • RUSH YDS • REC YDS • TACKLES • INT • SACKS',
         defaultTeam: 'NYG'
       }
     };
@@ -1395,11 +1500,81 @@
           || findFromRosterStats(['steals', 'stl'], { minQual: 1, qualNames: ['gamesPlayed', 'gp'], divideByGames: true, decimals: 1 })
           || { value: '0.0', player: 'Awaiting Season Stats', sub: 'Steals Per Game' };
 
+        const threePmRoster = findFromRosterStats(['threePointFieldGoalsMade', 'threePointMade', '3pm', 'fg3m'], {
+          minQual: 1,
+          qualNames: ['gamesPlayed', 'gp'],
+          decimals: 1,
+          computeFn: (splits, athlete) => {
+            const totalSt = getAthleteRegSeasonStat(splits, ['threePointFieldGoalsMade', 'threePointMade', '3pm', 'fg3m']);
+            const gpSt = getAthleteRegSeasonStat(splits, ['gamesPlayed', 'gp', 'games']);
+            if (!totalSt || !gpSt || gpSt.value <= 0) return null;
+            const totalMade = Math.round(totalSt.value);
+            const perGame = totalSt.value / gpSt.value;
+            const pos = athlete.position?.abbreviation ? `${athlete.position.abbreviation} • ` : '';
+            const jersey = athlete.jersey ? `#${athlete.jersey} • ` : '';
+            return {
+              numVal: perGame,
+              displayValue: perGame.toFixed(1),
+              sub: `${pos}${jersey}${totalMade} Total 3PM`
+            };
+          }
+        });
+        const threePmCat = findFromCategories([
+          'threePointFieldGoalsMadePerGame',
+          'avgThreePointFieldGoalsMade',
+          'threePointMadePerGame',
+          '3PM/G',
+          '3-Pointers Per Game'
+        ], formatPerGame);
+        const threePmTotalCat = findFromCategories([
+          'threePointFieldGoalsMade',
+          'threePointMade',
+          '3PM',
+          '3-Point Field Goals Made',
+          'Three Point Field Goals Made',
+          'Three-Point Field Goals Made'
+        ], (v) => String(Math.round(parseFloat(v) || 0)));
+
+        let threePm = null;
+        if (threePmRoster) {
+          threePm = {
+            value: threePmCat ? threePmCat.value : threePmRoster.value,
+            player: threePmCat ? threePmCat.player : threePmRoster.player,
+            sub: threePmRoster.sub
+          };
+        } else if (threePmCat) {
+          threePm = {
+            ...threePmCat,
+            sub: threePmTotalCat && threePmTotalCat.player === threePmCat.player
+              ? `${threePmCat.sub} • ${threePmTotalCat.value} Total 3PM`
+              : threePmCat.sub
+          };
+        } else if (threePmTotalCat) {
+          // If ESPN returned total 3PM in the team leaders feed, compute per-game from team/player GP if available
+          const gpCat = findFromCategories(['gamesPlayed', 'GP', 'Games Played']);
+          const totalNum = parseFloat(threePmTotalCat.value) || 0;
+          const gpNum = gpCat && gpCat.player === threePmTotalCat.player ? (parseFloat(gpCat.value) || 0) : 0;
+          threePm = gpNum > 0
+            ? {
+                value: (totalNum / gpNum).toFixed(1),
+                player: threePmTotalCat.player,
+                sub: `${threePmTotalCat.sub} • ${Math.round(totalNum)} Total 3PM`
+              }
+            : {
+                value: totalNum.toFixed(1),
+                player: threePmTotalCat.player,
+                sub: threePmTotalCat.sub
+              };
+        } else {
+          threePm = { value: '0.0', player: 'Awaiting Season Stats', sub: '3-Pointers Per Game' };
+        }
+
         return [
           { label: 'POINTS PER GAME', ...ppg },
           { label: 'REBOUNDS PER GAME', ...rpg },
           { label: 'ASSISTS PER GAME', ...apg },
-          { label: 'STEALS PER GAME', ...spg }
+          { label: 'STEALS PER GAME', ...spg },
+          { label: '3-POINTERS PER GAME', ...threePm }
         ];
       }
 
@@ -1595,7 +1770,7 @@
         { label: 'PASSING YARDS', ...passYds },
         { label: 'RUSHING YARDS', ...rushYds },
         { label: 'RECEIVING YARDS', ...recYds },
-        { label: 'DEFENSE', ...defStats },
+        { label: 'TACKLES', ...defStats },
         { label: 'TOUCHDOWNS', ...tds },
         { label: 'INTERCEPTIONS', ...ints },
         { label: 'SACKS', ...sacks }
@@ -1634,8 +1809,8 @@
       const mergedLeadersPayload = [teamWithLeaders?.team?.leaders, siteLeaders].filter(Boolean);
       let parsed = parseEspnTeamLeaders(sport, mergedLeadersPayload, teamStats, rosterStatsList);
 
-      const hasRealValues = parsed.some(p => p.player !== 'Awaiting Season Stats');
-      if (!hasRealValues && teamSlug) {
+      const hasMissingStats = parsed.some(p => p.player === 'Awaiting Season Stats');
+      if (hasMissingStats && teamSlug) {
         const currentYear = new Date().getFullYear();
         for (const yr of [currentYear + 1, currentYear, currentYear - 1]) {
           const coreLeaders = await fetchJsonSafe(`https://sports.core.api.espn.com/v2/sports/${cfg.sportPath}/leagues/${cfg.logoSport}/seasons/${yr}/types/2/teams/${teamSlug}/leaders`);
@@ -1647,10 +1822,12 @@
                 if (athData) top.athlete = athData;
               }
             }));
-            const retryParsed = parseEspnTeamLeaders(sport, coreLeaders, null, rosterStatsList);
-            if (retryParsed.some(p => p.player !== 'Awaiting Season Stats')) {
+            const retryParsed = parseEspnTeamLeaders(sport, [...mergedLeadersPayload, coreLeaders], teamStats, rosterStatsList);
+            const prevMissingCount = parsed.filter(p => p.player === 'Awaiting Season Stats').length;
+            const newMissingCount = retryParsed.filter(p => p.player === 'Awaiting Season Stats').length;
+            if (newMissingCount < prevMissingCount) {
               parsed = retryParsed;
-              break;
+              if (newMissingCount === 0) break;
             }
           }
         }
@@ -1827,12 +2004,91 @@
           const awayComp = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
           const homeComp = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
           const isAway = matchTeamCodes(awayComp.team, meta);
-          const oppTeam = isAway ? homeComp.team : awayComp.team;
+          const oppComp = isAway ? homeComp : awayComp;
+          const oppTeam = oppComp.team;
           const oppMeta = getTeamMeta(sport, oppTeam?.abbreviation || '');
+          let oppRecord =
+            oppComp.records?.[0]?.summary ||
+            oppComp.record?.[0]?.displayValue ||
+            oppComp.record?.items?.[0]?.summary ||
+            '';
+          let oppStanding = oppTeam?.standingSummary || '';
+
+          if (!oppRecord && standingsJson) {
+            const findOppInStandings = (node) => {
+              if (!node) return null;
+              if (Array.isArray(node)) {
+                for (const item of node) {
+                  const res = findOppInStandings(item);
+                  if (res) return res;
+                }
+                return null;
+              }
+              if (Array.isArray(node.standings?.entries)) {
+                const entry = node.standings.entries.find(e => matchTeamCodes(e.team, oppMeta));
+                if (entry) {
+                  const st = entry.stats || [];
+                  const getS = (names) => st.find(s => names.includes((s.name || '').toLowerCase()) || names.includes((s.abbreviation || '').toLowerCase()));
+                  const overallStat = getS(['overall', 'total', 'record']);
+                  if (overallStat?.displayValue) return overallStat.displayValue;
+                  const w = Number(getS(['wins', 'w'])?.value ?? NaN);
+                  const l = Number(getS(['losses', 'l'])?.value ?? NaN);
+                  if (!isNaN(w) && !isNaN(l)) {
+                    if (sport === 'NHL') {
+                      const otl = Number(getS(['otlosses', 'otl'])?.value ?? 0);
+                      return `${w}-${l}-${otl}`;
+                    }
+                    if (sport === 'NFL') {
+                      const t = Number(getS(['ties', 't'])?.value ?? 0);
+                      return t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`;
+                    }
+                    return `${w}-${l}`;
+                  }
+                }
+              }
+              if (Array.isArray(node.children)) return findOppInStandings(node.children);
+              return null;
+            };
+            oppRecord = findOppInStandings(standingsJson.children || standingsJson) || '';
+          }
+
+          if (!oppStanding) {
+            const oppDivStandings =
+              parseEspnStandings(sport, divStandingsJson, oppMeta) ||
+              parseEspnStandings(sport, standingsJson, oppMeta);
+            if (oppDivStandings?.rows?.length) {
+              const oppRow = oppDivStandings.rows.find(r => r.isTarget);
+              if (oppRow) {
+                oppStanding = `#${oppRow.rank} ${oppMeta.division}`;
+              }
+            }
+          }
+
+          if (!oppRecord || !oppStanding) {
+            const oppSlug = oppTeam?.id || oppMeta.logoCode;
+            const oppTeamJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${cfg.leaguePath}/teams/${oppSlug}?enable=record`);
+            const tObj = oppTeamJson?.team;
+            if (tObj) {
+              if (!oppRecord) {
+                oppRecord =
+                  tObj.record?.items?.[0]?.summary ||
+                  tObj.records?.[0]?.summary ||
+                  '';
+              }
+              if (!oppStanding && tObj.standingSummary) {
+                oppStanding = tObj.standingSummary;
+              }
+            }
+          }
 
           dataset.nextGame = {
+            prefix: isAway ? '@' : 'vs',
+            opponentName: oppTeam?.displayName || oppMeta.name,
             opponent: `${isAway ? '@' : 'vs'} ${oppTeam?.displayName || oppMeta.name}`,
             opponentAbbr: oppMeta.abbr,
+            opponentRecord: oppRecord,
+            opponentStanding: oppStanding,
+            isoDate: nextEv.date || '',
             date: formatEtDateTime(nextEv.date),
             venue: comp.venue?.fullName || `${meta.name} Scheduled Venue`,
             broadcast: comp.broadcasts?.[0]?.names?.join(', ') || comp.broadcasts?.[0]?.media?.shortName || 'NATIONAL / RSN',
@@ -1841,8 +2097,13 @@
           liveFeedsConnected++;
         } else {
           dataset.nextGame = {
+            prefix: '',
+            opponentName: 'No Upcoming Games Scheduled',
             opponent: 'No Upcoming Games Scheduled',
             opponentAbbr: '',
+            opponentRecord: '',
+            opponentStanding: '',
+            isoDate: '',
             date: 'OFFSEASON',
             venue: `${meta.name}`,
             broadcast: 'ESPN',
@@ -1870,15 +2131,6 @@
 
         state.sportDatasets[sport] = dataset;
       }));
-
-      const pill = document.getElementById('data-source-pill');
-      if (liveFeedsConnected > 0) {
-        pill.textContent = 'LIVE ESPN API';
-        pill.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-700/60';
-      } else {
-        pill.textContent = 'OFFLINE / RETRYING';
-        pill.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-md bg-amber-950/80 text-amber-300 border border-amber-700/60';
-      }
 
       renderCurrentView();
     }
@@ -2607,7 +2859,8 @@
       const container = document.getElementById('all-sports-overview');
 
       const logoWrapper = document.getElementById('team-logo-wrapper');
-      logoWrapper.style.backgroundColor = '#cc0000';
+      logoWrapper.style.background = '#090d16';
+      logoWrapper.className = 'w-16 h-12 rounded-xl flex items-center justify-center bg-[#090d16] border border-red-500/40 p-1 shadow-[0_4px_18px_rgba(220,20,20,0.42),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden shrink-0';
       const headerLogo = document.getElementById('header-team-logo');
       const headerEspnSvg = document.getElementById('header-espn-svg');
       if (headerLogo) headerLogo.classList.add('hidden');
@@ -2869,7 +3122,6 @@
                   ${logoImgTag(sport, data.abbr, 'w-9 h-9 xl:w-10 xl:h-10 object-contain')}
                   <div class="min-w-0">
                     <div class="font-condensed text-2xl xl:text-3xl font-bold text-white tracking-wide leading-none">OFFSEASON</div>
-                    <div class="text-xs xl:text-sm font-semibold text-slate-400 truncate mt-1">Roster &amp; Spring Prep Active</div>
                   </div>
                 </div>
               </div>
@@ -2949,7 +3201,7 @@
                 if (st.label === 'PASSING YARDS') labelText = 'PASS';
                 if (st.label === 'RUSHING YARDS') labelText = 'RUSH';
                 if (st.label === 'RECEIVING YARDS') labelText = 'REC';
-                if (st.label === 'DEFENSE') labelText = 'DEFENSE';
+                if (st.label === 'TACKLES') labelText = 'TACKLES';
               }
               return {
                 label: labelText,
@@ -2966,7 +3218,7 @@
                   <span class="text-sky-400 uppercase">${item.label}:</span>
                   <span class="text-white font-sans font-extrabold ml-1">${item.name}</span>
                 </div>
-                <div class="w-full text-center font-led text-sm xl:text-base font-bold text-amber-300 truncate leading-tight">${item.stat}</div>
+                <div class="w-full text-center font-led text-base xl:text-lg font-bold text-amber-300 truncate leading-tight">${item.stat}</div>
               </div>
             `).join('')}
           </div>
@@ -3073,7 +3325,8 @@
       const isLive = state.previewLive || Boolean(data.hasRealLiveGame);
 
       const logoWrapper = document.getElementById('team-logo-wrapper');
-      logoWrapper.style.backgroundColor = '#ffffff';
+      logoWrapper.style.background = '#ffffff';
+      logoWrapper.className = 'w-12 h-12 rounded-xl flex items-center justify-center bg-white border border-white/25 p-1.5 shadow-lg overflow-hidden shrink-0';
       const headerEspnSvg = document.getElementById('header-espn-svg');
       if (headerEspnSvg) headerEspnSvg.classList.add('hidden');
       const headerLogo = document.getElementById('header-team-logo');
@@ -3124,28 +3377,28 @@
 
       if (sport === 'NHL') {
         thead.innerHTML = `
-          <th class="py-2 pl-3">RK</th>
-          <th class="py-2">TEAM</th>
-          <th class="py-2 text-center">W</th>
-          <th class="py-2 text-center">L</th>
-          <th class="py-2 text-center">OTL</th>
-          <th class="py-2 text-center">PTS</th>
-          <th class="py-2 pr-3 text-right">STRK</th>
+          <th class="py-1.5 pl-2">RK</th>
+          <th class="py-1.5">TEAM</th>
+          <th class="py-1.5 text-center">W</th>
+          <th class="py-1.5 text-center">L</th>
+          <th class="py-1.5 text-center">OTL</th>
+          <th class="py-1.5 text-center">PTS</th>
+          <th class="py-1.5 pr-2 text-right">STRK</th>
         `;
         tbody.innerHTML = rows.map(r => `
           <tr class="${r.isTarget ? 'bg-sky-500/20 border-l-4 border-l-sky-400 text-white font-bold' : 'text-slate-300'}">
-            <td class="py-2 pl-3 font-condensed text-base xl:text-lg">${r.rank}</td>
-            <td class="py-2">
-              <div class="flex items-center gap-2.5">
-                ${logoImgTag(sport, r.abbr, 'w-6 h-6 object-contain shrink-0')}
-                <span class="truncate max-w-[245px]">${r.team}</span>
+            <td class="py-1.5 pl-2 font-condensed text-base xl:text-lg">${r.rank}</td>
+            <td class="py-1.5 pr-1">
+              <div class="flex items-center gap-2 min-w-0">
+                ${logoImgTag(sport, r.abbr, 'w-5 h-5 object-contain shrink-0')}
+                <span class="truncate max-w-[165px] xl:max-w-[205px]">${r.team}</span>
               </div>
             </td>
-            <td class="py-2 text-center font-led">${r.w}</td>
-            <td class="py-2 text-center font-led">${r.l}</td>
-            <td class="py-2 text-center font-led">${r.otl ?? 0}</td>
-            <td class="py-2 text-center font-led text-amber-300 font-bold">${r.pts}</td>
-            <td class="py-2 pr-3 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
+            <td class="py-1.5 text-center font-led">${r.w}</td>
+            <td class="py-1.5 text-center font-led">${r.l}</td>
+            <td class="py-1.5 text-center font-led">${r.otl ?? 0}</td>
+            <td class="py-1.5 text-center font-led text-amber-300 font-bold">${r.pts}</td>
+            <td class="py-1.5 pr-2 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
           </tr>
         `).join('');
         return;
@@ -3153,57 +3406,57 @@
 
       if (sport === 'NFL') {
         thead.innerHTML = `
-          <th class="py-2.5 pl-3">RK</th>
+          <th class="py-2.5 pl-2">RK</th>
           <th class="py-2.5">TEAM</th>
           <th class="py-2.5 text-center">W</th>
           <th class="py-2.5 text-center">L</th>
           <th class="py-2.5 text-center">T</th>
           <th class="py-2.5 text-center">PCT</th>
-          <th class="py-2.5 pr-3 text-right">STRK</th>
+          <th class="py-2.5 pr-2 text-right">STRK</th>
         `;
         tbody.innerHTML = rows.map(r => `
           <tr class="${r.isTarget ? 'bg-sky-500/20 border-l-4 border-l-sky-400 text-white font-bold' : 'text-slate-300'}">
-            <td class="py-2.5 pl-3 font-condensed text-base xl:text-lg">${r.rank}</td>
-            <td class="py-2.5">
-              <div class="flex items-center gap-2.5">
-                ${logoImgTag(sport, r.abbr, 'w-6 h-6 object-contain shrink-0')}
-                <span class="truncate max-w-[245px]">${r.team}</span>
+            <td class="py-2.5 pl-2 font-condensed text-base xl:text-lg">${r.rank}</td>
+            <td class="py-2.5 pr-1">
+              <div class="flex items-center gap-2 min-w-0">
+                ${logoImgTag(sport, r.abbr, 'w-5 h-5 object-contain shrink-0')}
+                <span class="truncate max-w-[165px] xl:max-w-[205px]">${r.team}</span>
               </div>
             </td>
             <td class="py-2.5 text-center font-led">${r.w}</td>
             <td class="py-2.5 text-center font-led">${r.l}</td>
             <td class="py-2.5 text-center font-led">${r.t ?? 0}</td>
             <td class="py-2.5 text-center font-led">${r.pct}</td>
-            <td class="py-2.5 pr-3 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
+            <td class="py-2.5 pr-2 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
           </tr>
         `).join('');
         return;
       }
 
       thead.innerHTML = `
-        <th class="py-2.5 pl-3">RK</th>
+        <th class="py-2.5 pl-2">RK</th>
         <th class="py-2.5">TEAM</th>
         <th class="py-2.5 text-center">W</th>
         <th class="py-2.5 text-center">L</th>
         <th class="py-2.5 text-center">PCT</th>
         <th class="py-2.5 text-center">GB</th>
-        <th class="py-2.5 pr-3 text-right">STRK</th>
+        <th class="py-2.5 pr-2 text-right">STRK</th>
       `;
 
       tbody.innerHTML = rows.map(r => `
         <tr class="${r.isTarget ? 'bg-sky-500/20 border-l-4 border-l-sky-400 text-white font-bold' : 'text-slate-300'}">
-          <td class="py-2.5 pl-3 font-condensed text-base xl:text-lg">${r.rank}</td>
-          <td class="py-2.5">
-            <div class="flex items-center gap-2.5">
-              ${logoImgTag(sport, r.abbr, 'w-6 h-6 object-contain shrink-0')}
-              <span class="truncate max-w-[245px]">${r.team}</span>
+          <td class="py-2.5 pl-2 font-condensed text-base xl:text-lg">${r.rank}</td>
+          <td class="py-2.5 pr-1">
+            <div class="flex items-center gap-2 min-w-0">
+              ${logoImgTag(sport, r.abbr, 'w-5 h-5 object-contain shrink-0')}
+              <span class="truncate max-w-[165px] xl:max-w-[205px]">${r.team}</span>
             </div>
           </td>
           <td class="py-2.5 text-center font-led">${r.w}</td>
           <td class="py-2.5 text-center font-led">${r.l}</td>
           <td class="py-2.5 text-center font-led">${r.pct}</td>
           <td class="py-2.5 text-center font-led text-slate-400">${r.gb}</td>
-          <td class="py-2.5 pr-3 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
+          <td class="py-2.5 pr-2 text-right font-led text-sm xl:text-base ${r.strk.startsWith('W') ? 'text-emerald-400' : 'text-rose-400'}">${r.strk}</td>
         </tr>
       `).join('');
     }
@@ -3228,90 +3481,90 @@
             : `${p.record} • ${p.era} ERA`;
           const batterLine = `${b.avg} AVG • ${b.hr} HR • ${b.rbi} RBI`;
 
-          container.className = 'col-span-7 fenway-board rounded-2xl p-4 xl:p-5 flex flex-col justify-between';
+          container.className = 'col-span-8 fenway-board rounded-2xl p-5 flex flex-col justify-between';
           container.innerHTML = `
-            <div class="flex items-center justify-between border-b border-[#2e5c42] pb-2">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 rounded bg-red-600 text-white font-condensed font-bold text-xs xl:text-sm tracking-widest flex items-center gap-1.5 shadow">
-                  <span class="w-2 h-2 rounded-full bg-white live-dot"></span> LIVE BALLGAME
+            <div class="flex items-center justify-between border-b border-[#2e5c42] pb-2.5">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm xl:text-base tracking-widest flex items-center gap-2 shadow">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white live-dot"></span> LIVE BALLGAME
                 </span>
-                <span class="font-condensed text-xl xl:text-2xl font-bold tracking-wider text-amber-300 uppercase">
+                <span class="font-condensed text-2xl xl:text-3xl font-bold tracking-wider text-amber-300 uppercase">
                   ${g.half} ${g.inning}${getOrdinalSuffix(g.inning)} INNING
                 </span>
-                ${g.isExtraInnings ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-condensed font-extrabold text-[11px] tracking-widest uppercase">EXTRAS</span>` : ''}
+                ${g.isExtraInnings ? `<span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-condensed font-extrabold text-xs tracking-widest uppercase">EXTRAS</span>` : ''}
               </div>
 
-              <div class="flex items-center gap-4 bg-[#0a1c12] px-3.5 py-1 rounded-lg border border-[#284f39]">
+              <div class="flex items-center gap-5 bg-[#0a1c12] px-4 py-1.5 rounded-xl border border-[#284f39]">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-condensed text-xs font-bold text-emerald-200/80 mr-0.5">B</span>
-                  ${[1,2,3].map(n => `<span class="w-2.5 h-2.5 rounded-full ${g.balls >= n ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-800'}"></span>`).join('')}
+                  <span class="font-condensed text-sm font-bold text-emerald-200/80 mr-0.5">B</span>
+                  ${[1,2,3].map(n => `<span class="w-3 h-3 rounded-full ${g.balls >= n ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-800'}"></span>`).join('')}
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span class="font-condensed text-xs font-bold text-emerald-200/80 mr-0.5">S</span>
-                  ${[1,2].map(n => `<span class="w-2.5 h-2.5 rounded-full ${g.strikes >= n ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-800'}"></span>`).join('')}
+                  <span class="font-condensed text-sm font-bold text-emerald-200/80 mr-0.5">S</span>
+                  ${[1,2].map(n => `<span class="w-3 h-3 rounded-full ${g.strikes >= n ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-800'}"></span>`).join('')}
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span class="font-condensed text-xs font-bold text-emerald-200/80 mr-0.5">O</span>
-                  ${[1,2].map(n => `<span class="w-2.5 h-2.5 rounded-full ${g.outs >= n ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-slate-800'}"></span>`).join('')}
+                  <span class="font-condensed text-sm font-bold text-emerald-200/80 mr-0.5">O</span>
+                  ${[1,2].map(n => `<span class="w-3 h-3 rounded-full ${g.outs >= n ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-slate-800'}"></span>`).join('')}
                 </div>
               </div>
             </div>
 
-            <div class="py-1">
-              <div class="grid grid-cols-[minmax(108px,136px)_repeat(9,1fr)_6px_repeat(3,1.12fr)] gap-1 xl:gap-1.5 items-center text-center">
-                <div class="text-left pl-1.5 font-condensed text-xs font-bold tracking-widest text-emerald-200/80">CLUB</div>
+            <div class="py-1.5">
+              <div class="grid grid-cols-[minmax(118px,148px)_repeat(9,1fr)_8px_repeat(3,1.15fr)] gap-1.5 xl:gap-2 items-center text-center">
+                <div class="text-left pl-2 font-condensed text-sm font-bold tracking-widest text-emerald-200/80">CLUB</div>
                 ${inningHeaders.map(inn => `
-                  <div class="font-condensed text-xs xl:text-sm font-bold ${inn === g.inning ? 'text-amber-300 underline decoration-2' : 'text-emerald-100/90'}">${inn}</div>
+                  <div class="font-condensed text-sm xl:text-base font-bold ${inn === g.inning ? 'text-amber-300 underline decoration-2' : 'text-emerald-100/90'}">${inn}</div>
                 `).join('')}
                 <div></div>
-                <div class="font-condensed text-sm xl:text-base font-extrabold text-amber-300">R</div>
-                <div class="font-condensed text-sm xl:text-base font-extrabold text-emerald-100">H</div>
-                <div class="font-condensed text-sm xl:text-base font-extrabold text-emerald-100">E</div>
+                <div class="font-condensed text-base xl:text-lg font-extrabold text-amber-300">R</div>
+                <div class="font-condensed text-base xl:text-lg font-extrabold text-emerald-100">H</div>
+                <div class="font-condensed text-base xl:text-lg font-extrabold text-emerald-100">E</div>
 
-                <div class="text-left pl-1.5 py-0.5 font-condensed text-base xl:text-lg font-bold tracking-wide text-white flex items-center gap-1.5">
-                  ${logoImgTag('MLB', g.away.abbr, 'w-5 h-5 object-contain')}
+                <div class="text-left pl-1.5 py-1 font-condensed text-xl xl:text-2xl font-bold tracking-wide text-white flex items-center gap-2">
+                  ${logoImgTag('MLB', g.away.abbr, 'w-6 h-6 object-contain')}
                   <span>${g.away.abbr}</span>
-                  ${g.half === 'TOP' ? '<span class="text-amber-300 text-xs">◀</span>' : ''}
+                  ${g.half === 'TOP' ? '<span class="text-amber-300 text-sm">◀</span>' : ''}
                 </div>
                 ${g.away.innings.map((val, idx) => `
-                  <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg ${idx + 1 === g.inning && g.half === 'TOP' ? 'fenway-tile-active' : ''}">
+                  <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl ${idx + 1 === g.inning && g.half === 'TOP' ? 'fenway-tile-active' : ''}">
                     ${val === '' ? '&nbsp;' : val}
                   </div>
                 `).join('')}
                 <div></div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg text-amber-300 border-amber-500/60">${g.away.r}</div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg">${g.away.h}</div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg">${g.away.e}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl text-amber-300 border-amber-500/60">${g.away.r}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl">${g.away.h}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl">${g.away.e}</div>
 
-                <div class="text-left pl-1.5 py-0.5 font-condensed text-base xl:text-lg font-bold tracking-wide text-white flex items-center gap-1.5">
-                  ${logoImgTag('MLB', g.home.abbr, 'w-5 h-5 object-contain')}
+                <div class="text-left pl-1.5 py-1 font-condensed text-xl xl:text-2xl font-bold tracking-wide text-white flex items-center gap-2">
+                  ${logoImgTag('MLB', g.home.abbr, 'w-6 h-6 object-contain')}
                   <span>${g.home.abbr}</span>
-                  ${g.half === 'BOT' ? '<span class="text-amber-300 text-xs">◀</span>' : ''}
+                  ${g.half === 'BOT' ? '<span class="text-amber-300 text-sm">◀</span>' : ''}
                 </div>
                 ${g.home.innings.map((val, idx) => `
-                  <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg ${idx + 1 === g.inning && g.half === 'BOT' ? 'fenway-tile-active' : ''}">
+                  <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl ${idx + 1 === g.inning && g.half === 'BOT' ? 'fenway-tile-active' : ''}">
                     ${val === '' ? '&nbsp;' : val}
                   </div>
                 `).join('')}
                 <div></div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg text-amber-300 border-amber-500/60">${g.home.r}</div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg">${g.home.h}</div>
-                <div class="fenway-tile h-8 xl:h-9 text-base xl:text-lg">${g.home.e}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl text-amber-300 border-amber-500/60">${g.home.r}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl">${g.home.h}</div>
+                <div class="fenway-tile h-10 xl:h-12 text-xl xl:text-2xl">${g.home.e}</div>
               </div>
             </div>
 
-            <div class="grid grid-cols-12 gap-2.5 items-stretch">
-              <div class="col-span-5 bg-[#0a1c12] border border-[#2a543c] rounded-xl px-3 py-2 flex flex-col justify-center min-w-0">
+            <div class="grid grid-cols-12 gap-3 items-stretch">
+              <div class="col-span-5 bg-[#0a1c12] border border-[#2a543c] rounded-xl px-4 py-2.5 flex flex-col justify-center min-w-0">
                 <div class="flex items-center justify-between">
-                  <span class="font-condensed text-[10px] font-bold tracking-widest text-emerald-300/80 uppercase">PITCHING</span>
-                  ${p.isReliever ? `<span class="px-1.5 py-0.2 rounded bg-sky-500/20 border border-sky-400/40 font-condensed text-[9px] font-bold tracking-wider text-sky-300">RP</span>` : `<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 font-condensed text-[9px] font-bold tracking-wider text-emerald-300">SP</span>`}
+                  <span class="font-condensed text-xs font-bold tracking-widest text-emerald-300/80 uppercase">PITCHING</span>
+                  ${p.isReliever ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-condensed text-[10px] font-bold tracking-wider text-sky-300">RP</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-condensed text-[10px] font-bold tracking-wider text-emerald-300">SP</span>`}
                 </div>
-                <div class="font-condensed text-lg xl:text-xl font-bold text-white truncate mt-0.5">${p.name}</div>
-                <div class="font-led text-xs xl:text-sm font-bold text-amber-300 truncate mt-0.5">${pitcherLine}</div>
+                <div class="font-condensed text-xl xl:text-2xl font-bold text-white truncate mt-0.5">${p.name}</div>
+                <div class="font-led text-sm xl:text-base font-bold text-amber-300 truncate mt-0.5">${pitcherLine}</div>
               </div>
 
-              <div class="col-span-2 bg-[#0a1c12] border border-[#2a543c] rounded-xl p-1.5 flex flex-col items-center justify-center">
-                <svg viewBox="0 0 80 68" class="w-16 h-14 overflow-visible" aria-label="Infield Bases">
+              <div class="col-span-2 bg-[#0a1c12] border border-[#2a543c] rounded-xl p-2 flex flex-col items-center justify-center">
+                <svg viewBox="0 0 80 68" class="w-20 h-16 overflow-visible" aria-label="Infield Bases">
                   <polygon points="40,10 66,34 40,58 14,34" fill="#133322" stroke="#3b7554" stroke-width="2" />
                   <circle cx="40" cy="34" r="3" fill="#2d5c42" />
                   <polygon points="40,61 36.5,57.5 36.5,54.5 43.5,54.5 43.5,57.5" fill="#cbd5e1" />
@@ -3333,17 +3586,17 @@
                 </svg>
               </div>
 
-              <div class="col-span-5 bg-[#0a1c12] border border-[#2a543c] rounded-xl px-3 py-2 flex flex-col justify-center min-w-0">
+              <div class="col-span-5 bg-[#0a1c12] border border-[#2a543c] rounded-xl px-4 py-2.5 flex flex-col justify-center min-w-0">
                 <div class="flex items-center justify-between">
-                  <span class="font-condensed text-[10px] font-bold tracking-widest text-emerald-300/80 uppercase">AT BAT</span>
+                  <span class="font-condensed text-xs font-bold tracking-widest text-emerald-300/80 uppercase">AT BAT</span>
                 </div>
-                <div class="font-condensed text-lg xl:text-xl font-bold text-white truncate mt-0.5">${b.name}</div>
-                <div class="font-led text-xs xl:text-sm font-bold text-amber-300 truncate mt-0.5">${batterLine}</div>
+                <div class="font-condensed text-xl xl:text-2xl font-bold text-white truncate mt-0.5">${b.name}</div>
+                <div class="font-led text-sm xl:text-base font-bold text-amber-300 truncate mt-0.5">${batterLine}</div>
               </div>
             </div>
 
-            <div class="bg-[#0a1c12] border border-[#2a543c] rounded-xl px-3.5 py-2 flex items-center gap-2.5 text-xs font-semibold text-emerald-100">
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-condensed text-[11px] font-bold tracking-wider text-emerald-300 shrink-0">LAST PLAY</span>
+            <div class="bg-[#0a1c12] border border-[#2a543c] rounded-xl px-4 py-2.5 flex items-center gap-3 text-base xl:text-lg font-bold text-emerald-100">
+              <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-condensed text-xs xl:text-sm font-bold tracking-wider text-emerald-300 shrink-0">LAST PLAY</span>
               <span class="truncate text-white">${g.lastPlay || 'Live Ballgame in Progress'}</span>
             </div>
           `;
@@ -3361,111 +3614,111 @@
           const awayHasPoss = g.possession === g.away.abbr;
           const homeHasPoss = g.possession === g.home.abbr;
 
-          container.className = 'col-span-7 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
+          container.className = 'col-span-8 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
           container.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <div class="flex items-center gap-3">
-                <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm tracking-widest flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-white live-dot"></span> LIVE ARENA FEED
+                <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm xl:text-base tracking-widest flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white live-dot"></span> LIVE ARENA FEED
                 </span>
                 ${g.overtimeLabel ? `<span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-condensed font-extrabold text-xs tracking-widest uppercase">${g.overtimeLabel}</span>` : ''}
               </div>
               <div></div>
             </div>
 
-            <div class="grid grid-cols-12 gap-3 xl:gap-4 items-center my-auto py-1">
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3">
-                <div class="flex items-center justify-center gap-2 mb-1.5 w-full">
-                  ${logoImgTag('NBA', g.away.abbr, 'w-7 h-7 object-contain')}
-                  <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+            <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
+              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-4">
+                <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
+                  ${logoImgTag('NBA', g.away.abbr, 'w-8 h-8 object-contain')}
+                  <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
                 </div>
-                <div class="led-housing w-full py-2 rounded-lg text-center">
-                  <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.away.score).padStart(3, ' ')}</span>
+                <div class="led-housing w-full py-3 rounded-lg text-center">
+                  <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.away.score).padStart(3, ' ')}</span>
                 </div>
-                <div class="w-full mt-2 grid grid-cols-2 gap-1.5">
-                  <div class="bg-[#080a0f] border ${awayBonus ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider ${awayBonus ? 'text-amber-300' : 'text-slate-400'} uppercase">FOULS</span>
+                <div class="w-full mt-2.5 grid grid-cols-2 gap-2">
+                  <div class="bg-[#080a0f] border ${awayBonus ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider ${awayBonus ? 'text-amber-300' : 'text-slate-400'} uppercase">FOULS</span>
                     <div class="flex items-center justify-center gap-1.5">
-                      <span class="font-led text-xl xl:text-2xl font-bold led-digits-red leading-tight">${awayFouls}</span>
-                      ${awayBonus ? `<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/60 font-condensed text-[9px] font-extrabold tracking-wider text-amber-300 uppercase">BONUS</span>` : ''}
+                      <span class="font-led text-2xl xl:text-3xl font-bold led-digits-red leading-tight">${awayFouls}</span>
+                      ${awayBonus ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 font-condensed text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">BONUS</span>` : ''}
                     </div>
                   </div>
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">T.O. LEFT</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${awayTimeouts}</span>
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">T.O. LEFT</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold led-digits-amber leading-tight">${awayTimeouts}</span>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.away.name}</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.away.name}</span>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center justify-between gap-2">
-                <div class="led-housing w-full py-2 px-2.5 rounded-xl border-2 border-slate-700 grid grid-cols-[1.45fr_1fr] gap-2 items-center">
+              <div class="col-span-4 flex flex-col items-center justify-between gap-2.5">
+                <div class="led-housing w-full py-3 px-3 rounded-xl border-2 border-slate-700 grid grid-cols-[1.45fr_1fr] gap-2 items-center">
                   <div class="text-center border-r border-slate-800 pr-2">
-                    <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'GAME CLOCK'}</div>
-                    <div id="live-game-clock" class="font-led text-3xl xl:text-4xl font-bold led-digits-red leading-none">${g.clock}</div>
+                    <div class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'GAME CLOCK'}</div>
+                    <div id="live-game-clock" class="font-led text-4xl xl:text-5xl font-bold led-digits-red leading-none">${g.clock}</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">SHOT</div>
-                    <div class="font-led text-3xl xl:text-4xl font-bold led-digits-amber leading-none">:${g.shotClock}</div>
+                    <div class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">SHOT</div>
+                    <div class="font-led text-4xl xl:text-5xl font-bold led-digits-amber leading-none">:${g.shotClock}</div>
                   </div>
                 </div>
 
-                <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-3 py-1 grid grid-cols-[1fr_auto_1fr] items-center">
-                  <span class="font-condensed text-xs font-bold tracking-widest text-amber-400 text-left">${awayHasPoss ? '◀ POSS' : ''}</span>
-                  <span class="font-condensed text-[11px] font-bold tracking-widest text-slate-400 uppercase text-center">POSSESSION</span>
-                  <span class="font-condensed text-xs font-bold tracking-widest text-amber-400 text-right">${homeHasPoss ? 'POSS ▶' : ''}</span>
+                <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-3 py-1.5 grid grid-cols-[1fr_auto_1fr] items-center">
+                  <span class="font-condensed text-sm font-bold tracking-widest text-amber-400 text-left">${awayHasPoss ? '◀ POSS' : ''}</span>
+                  <span class="font-condensed text-xs font-bold tracking-widest text-slate-400 uppercase text-center">POSSESSION</span>
+                  <span class="font-condensed text-sm font-bold tracking-widest text-amber-400 text-right">${homeHasPoss ? 'POSS ▶' : ''}</span>
                 </div>
 
-                <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-2">
-                  <div class="flex items-center justify-between px-1.5 mb-1">
-                    <span class="font-condensed text-sm xl:text-base font-extrabold tracking-widest text-amber-400">QUARTER</span>
+                <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-2.5">
+                  <div class="flex items-center justify-between px-1.5 mb-1.5">
+                    <span class="font-condensed text-base xl:text-lg font-extrabold tracking-widest text-amber-400">QUARTER</span>
                   </div>
-                  <div class="grid grid-cols-5 gap-1">
+                  <div class="grid grid-cols-5 gap-1.5">
                     ${[1, 2, 3, 4].map(q => {
                       const isLit = !g.overtimeLabel && g.quarter === q;
                       return `
-                        <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                          <span class="period-bulb ${isLit ? 'lit' : ''} mb-0.5"></span>
-                          <span class="font-condensed text-sm xl:text-base font-bold ${isLit ? 'text-white' : 'text-slate-500'}">Q${q}</span>
+                        <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                          <span class="period-bulb ${isLit ? 'lit' : ''} mb-1"></span>
+                          <span class="font-condensed text-base xl:text-lg font-bold ${isLit ? 'text-white' : 'text-slate-500'}">Q${q}</span>
                         </div>
                       `;
                     }).join('')}
-                    <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                      <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-0.5"></span>
-                      <span class="font-condensed text-sm xl:text-base font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
+                    <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                      <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-1"></span>
+                      <span class="font-condensed text-base xl:text-lg font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3">
-                <div class="flex items-center justify-center gap-2 mb-1.5 w-full">
-                  ${logoImgTag('NBA', g.home.abbr, 'w-7 h-7 object-contain')}
-                  <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-4">
+                <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
+                  ${logoImgTag('NBA', g.home.abbr, 'w-8 h-8 object-contain')}
+                  <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
                 </div>
-                <div class="led-housing w-full py-2 rounded-lg text-center">
-                  <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.home.score).padStart(3, ' ')}</span>
+                <div class="led-housing w-full py-3 rounded-lg text-center">
+                  <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.home.score).padStart(3, ' ')}</span>
                 </div>
-                <div class="w-full mt-2 grid grid-cols-2 gap-1.5">
-                  <div class="bg-[#080a0f] border ${homeBonus ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider ${homeBonus ? 'text-amber-300' : 'text-slate-400'} uppercase">FOULS</span>
+                <div class="w-full mt-2.5 grid grid-cols-2 gap-2">
+                  <div class="bg-[#080a0f] border ${homeBonus ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider ${homeBonus ? 'text-amber-300' : 'text-slate-400'} uppercase">FOULS</span>
                     <div class="flex items-center justify-center gap-1.5">
-                      <span class="font-led text-xl xl:text-2xl font-bold led-digits-red leading-tight">${homeFouls}</span>
-                      ${homeBonus ? `<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/60 font-condensed text-[9px] font-extrabold tracking-wider text-amber-300 uppercase">BONUS</span>` : ''}
+                      <span class="font-led text-2xl xl:text-3xl font-bold led-digits-red leading-tight">${homeFouls}</span>
+                      ${homeBonus ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 font-condensed text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">BONUS</span>` : ''}
                     </div>
                   </div>
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">T.O. LEFT</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${homeTimeouts}</span>
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">T.O. LEFT</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold led-digits-amber leading-tight">${homeTimeouts}</span>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.home.name}</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.home.name}</span>
               </div>
             </div>
 
-            <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2 flex items-center gap-2.5 text-xs font-semibold text-slate-300">
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-[11px] font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
-              <span class="truncate text-slate-200">${g.lastPlay || 'Live NBA Game in Progress'}</span>
+            <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3 text-base xl:text-lg font-bold text-slate-200">
+              <span class="px-2.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-xs xl:text-sm font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
+              <span class="truncate text-white">${g.lastPlay || 'Live NBA Game in Progress'}</span>
             </div>
           `;
           return;
@@ -3486,120 +3739,120 @@
           const awayPp = Boolean(g.away.powerPlay);
           const homePp = Boolean(g.home.powerPlay);
 
-          container.className = 'col-span-7 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
+          container.className = 'col-span-8 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
           container.innerHTML = `
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <div class="flex items-center gap-3">
-                <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm tracking-widest flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-white live-dot"></span> LIVE NHL BROADCAST
+                <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm xl:text-base tracking-widest flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white live-dot"></span> LIVE NHL BROADCAST
                 </span>
                 ${g.overtimeLabel ? `<span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-condensed font-extrabold text-xs tracking-widest uppercase">${g.overtimeLabel}</span>` : ''}
               </div>
               <div></div>
             </div>
 
-            <div class="grid grid-cols-12 gap-3 xl:gap-4 items-center my-auto py-1">
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayPp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-3">
-                <div class="flex items-center justify-between gap-2 mb-1.5 w-full px-1">
-                  <div class="flex items-center gap-2">
-                    ${logoImgTag('NHL', g.away.abbr, 'w-7 h-7 object-contain')}
-                    <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+            <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
+              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayPp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-4">
+                <div class="flex items-center justify-between gap-2 mb-2 w-full px-1">
+                  <div class="flex items-center gap-2.5">
+                    ${logoImgTag('NHL', g.away.abbr, 'w-8 h-8 object-contain')}
+                    <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
                   </div>
-                  <div class="flex items-center gap-1.5 bg-[#131720] border ${awayPp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2 py-1" title="Power Play Indicator">
+                  <div class="flex items-center gap-1.5 bg-[#131720] border ${awayPp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2.5 py-1" title="Power Play Indicator">
                     <span class="period-bulb ${awayPp ? 'lit' : ''}"></span>
-                    <span class="font-condensed text-xs font-extrabold tracking-wider ${awayPp ? 'text-white' : 'text-slate-500'}">PP</span>
+                    <span class="font-condensed text-sm font-extrabold tracking-wider ${awayPp ? 'text-white' : 'text-slate-500'}">PP</span>
                   </div>
                 </div>
-                <div class="led-housing w-full py-2 rounded-lg text-center">
-                  <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.away.score).padStart(2, '0')}</span>
+                <div class="led-housing w-full py-3 rounded-lg text-center">
+                  <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.away.score).padStart(2, '0')}</span>
                 </div>
-                <div class="w-full mt-2 grid grid-cols-2 gap-1.5">
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">SOG</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${awaySog}</span>
+                <div class="w-full mt-2.5 grid grid-cols-2 gap-2">
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">SOG</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold led-digits-amber leading-tight">${awaySog}</span>
                   </div>
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">SAVES</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold text-sky-300 leading-tight">${awaySaves}</span>
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">SAVES</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold text-sky-300 leading-tight">${awaySaves}</span>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.away.name}</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.away.name}</span>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center justify-between gap-2">
-                <div class="led-housing w-full py-2 px-3 rounded-xl text-center border-2 border-slate-700">
-                  <div class="text-[10px] xl:text-[11px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'TIME REMAINING'}</div>
-                  <div id="live-game-clock" class="font-led text-4xl xl:text-5xl font-bold led-digits-red">${g.clock}</div>
+              <div class="col-span-4 flex flex-col items-center justify-between gap-2.5">
+                <div class="led-housing w-full py-3 px-3 rounded-xl text-center border-2 border-slate-700">
+                  <div class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'TIME REMAINING'}</div>
+                  <div id="live-game-clock" class="font-led text-5xl xl:text-6xl font-bold led-digits-red leading-none">${g.clock}</div>
                 </div>
 
-                <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-2.5 py-1.5 grid grid-cols-3 gap-1 text-center">
+                <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-3 py-2 grid grid-cols-3 gap-1 text-center">
                   <div class="flex flex-col items-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400">FOW</span>
-                    <span class="font-led text-xs xl:text-sm font-bold text-white">${awayFow}-${homeFow}</span>
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400">FOW</span>
+                    <span class="font-led text-sm xl:text-base font-bold text-white">${awayFow}-${homeFow}</span>
                   </div>
                   <div class="flex flex-col items-center border-l border-slate-800">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400">PIM</span>
-                    <span class="font-led text-xs xl:text-sm font-bold text-rose-400">${awayPim}-${homePim}</span>
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400">PIM</span>
+                    <span class="font-led text-sm xl:text-base font-bold text-rose-400">${awayPim}-${homePim}</span>
                   </div>
                   <div class="flex flex-col items-center border-l border-slate-800">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400">T.O.</span>
-                    <span class="font-led text-xs xl:text-sm font-bold text-amber-300">${awayTo}-${homeTo}</span>
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400">T.O.</span>
+                    <span class="font-led text-sm xl:text-base font-bold text-amber-300">${awayTo}-${homeTo}</span>
                   </div>
                 </div>
 
-                <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-2">
-                  <div class="flex items-center justify-between px-1.5 mb-1">
-                    <span class="font-condensed text-sm xl:text-base font-extrabold tracking-widest text-amber-400">PERIOD</span>
+                <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-2.5">
+                  <div class="flex items-center justify-between px-1.5 mb-1.5">
+                    <span class="font-condensed text-base xl:text-lg font-extrabold tracking-widest text-amber-400">PERIOD</span>
                   </div>
                   <div class="grid grid-cols-4 gap-1.5">
                     ${[1, 2, 3].map(p => {
                       const isLit = !g.overtimeLabel && g.period === p;
                       return `
-                        <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                          <span class="period-bulb ${isLit ? 'lit' : ''} mb-0.5"></span>
-                          <span class="font-condensed text-sm xl:text-base font-bold ${isLit ? 'text-white' : 'text-slate-500'}">P${p}</span>
+                        <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                          <span class="period-bulb ${isLit ? 'lit' : ''} mb-1"></span>
+                          <span class="font-condensed text-base xl:text-lg font-bold ${isLit ? 'text-white' : 'text-slate-500'}">P${p}</span>
                         </div>
                       `;
                     }).join('')}
-                    <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                      <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-0.5"></span>
-                      <span class="font-condensed text-sm xl:text-base font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
+                    <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                      <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-1"></span>
+                      <span class="font-condensed text-base xl:text-lg font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homePp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-3">
-                <div class="flex items-center justify-between gap-2 mb-1.5 w-full px-1">
-                  <div class="flex items-center gap-2">
-                    ${logoImgTag('NHL', g.home.abbr, 'w-7 h-7 object-contain')}
-                    <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homePp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-4">
+                <div class="flex items-center justify-between gap-2 mb-2 w-full px-1">
+                  <div class="flex items-center gap-2.5">
+                    ${logoImgTag('NHL', g.home.abbr, 'w-8 h-8 object-contain')}
+                    <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
                   </div>
-                  <div class="flex items-center gap-1.5 bg-[#131720] border ${homePp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2 py-1" title="Power Play Indicator">
+                  <div class="flex items-center gap-1.5 bg-[#131720] border ${homePp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2.5 py-1" title="Power Play Indicator">
                     <span class="period-bulb ${homePp ? 'lit' : ''}"></span>
-                    <span class="font-condensed text-xs font-extrabold tracking-wider ${homePp ? 'text-white' : 'text-slate-500'}">PP</span>
+                    <span class="font-condensed text-sm font-extrabold tracking-wider ${homePp ? 'text-white' : 'text-slate-500'}">PP</span>
                   </div>
                 </div>
-                <div class="led-housing w-full py-2 rounded-lg text-center">
-                  <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.home.score).padStart(2, '0')}</span>
+                <div class="led-housing w-full py-3 rounded-lg text-center">
+                  <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.home.score).padStart(2, '0')}</span>
                 </div>
-                <div class="w-full mt-2 grid grid-cols-2 gap-1.5">
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">SOG</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${homeSog}</span>
+                <div class="w-full mt-2.5 grid grid-cols-2 gap-2">
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">SOG</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold led-digits-amber leading-tight">${homeSog}</span>
                   </div>
-                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1 flex flex-col items-center justify-center">
-                    <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase">SAVES</span>
-                    <span class="font-led text-xl xl:text-2xl font-bold text-sky-300 leading-tight">${homeSaves}</span>
+                  <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center">
+                    <span class="font-condensed text-xs font-bold tracking-wider text-slate-400 uppercase">SAVES</span>
+                    <span class="font-led text-2xl xl:text-3xl font-bold text-sky-300 leading-tight">${homeSaves}</span>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.home.name}</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.home.name}</span>
               </div>
             </div>
 
-            <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2 flex items-center gap-2.5 text-xs font-semibold text-slate-300">
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-[11px] font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
-              <span class="truncate text-slate-200">${g.lastPlay || 'Live NHL Game in Progress'}</span>
+            <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3 text-base xl:text-lg font-bold text-slate-200">
+              <span class="px-2.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-xs xl:text-sm font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
+              <span class="truncate text-white">${g.lastPlay || 'Live NHL Game in Progress'}</span>
             </div>
           `;
           return;
@@ -3609,131 +3862,131 @@
         const g = data.liveGame;
         const awayHasPoss = g.possession === g.away.abbr;
         const homeHasPoss = g.possession === g.home.abbr;
-        const footballSvg = `<svg viewBox="0 0 28 18" class="w-6 h-4 shrink-0 drop-shadow-[0_0_6px_rgba(251,191,36,0.65)]" aria-label="Possession"><ellipse cx="14" cy="9" rx="12.5" ry="7.5" fill="#92400e" stroke="#fbbf24" stroke-width="1.6"/><path d="M5 4.2 Q8.5 9 5 13.8 M23 4.2 Q19.5 9 23 13.8" stroke="#fef3c7" stroke-width="1.4" fill="none"/><line x1="9" y1="9" x2="19" y2="9" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="6.8" x2="11" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><line x1="14" y1="6.8" x2="14" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="6.8" x2="17" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+        const footballSvg = `<svg viewBox="0 0 28 18" class="w-7 h-5 shrink-0 drop-shadow-[0_0_6px_rgba(251,191,36,0.65)]" aria-label="Possession"><ellipse cx="14" cy="9" rx="12.5" ry="7.5" fill="#92400e" stroke="#fbbf24" stroke-width="1.6"/><path d="M5 4.2 Q8.5 9 5 13.8 M23 4.2 Q19.5 9 23 13.8" stroke="#fef3c7" stroke-width="1.4" fill="none"/><line x1="9" y1="9" x2="19" y2="9" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="6.8" x2="11" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><line x1="14" y1="6.8" x2="14" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="6.8" x2="17" y2="11.2" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
-        container.className = 'col-span-7 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
+        container.className = 'col-span-8 nba-cabinet rounded-2xl p-5 flex flex-col justify-between';
         container.innerHTML = `
           <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
             <div class="flex items-center gap-3">
-              <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm tracking-widest flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-white live-dot"></span> LIVE NFL BROADCAST
+              <span class="px-3 py-1 rounded bg-red-600 text-white font-condensed font-bold text-sm xl:text-base tracking-widest flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-white live-dot"></span> LIVE NFL BROADCAST
               </span>
               ${g.overtimeLabel ? `<span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-condensed font-extrabold text-xs tracking-widest uppercase">${g.overtimeLabel}</span>` : ''}
             </div>
-            <div class="flex items-center gap-2 bg-[#090b10] border border-slate-700/80 rounded-lg px-3 py-1">
-              <span class="font-condensed text-xs font-bold tracking-widest text-amber-300 uppercase">${g.downDistance}</span>
+            <div class="flex items-center gap-2.5 bg-[#090b10] border border-slate-700/80 rounded-lg px-3.5 py-1">
+              <span class="font-condensed text-sm font-bold tracking-widest text-amber-300 uppercase">${g.downDistance}</span>
               <span class="text-slate-600">•</span>
-              <span class="font-condensed text-xs font-bold tracking-widest text-sky-300 uppercase">BALL ON ${g.ballOn}</span>
+              <span class="font-condensed text-sm font-bold tracking-widest text-sky-300 uppercase">BALL ON ${g.ballOn}</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-12 gap-3 xl:gap-4 items-center my-auto py-1">
-            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-3">
-              <div class="flex items-center justify-center gap-2 mb-1.5 w-full">
+          <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
+            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-4">
+              <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
                 ${awayHasPoss ? footballSvg : ''}
-                ${logoImgTag('NFL', g.away.abbr, 'w-7 h-7 object-contain')}
-                <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+                ${logoImgTag('NFL', g.away.abbr, 'w-8 h-8 object-contain')}
+                <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
               </div>
-              <div class="led-housing w-full py-2 rounded-lg text-center">
-                <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.away.score).padStart(2, '0')}</span>
+              <div class="led-housing w-full py-3 rounded-lg text-center">
+                <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.away.score).padStart(2, '0')}</span>
               </div>
-              <div class="w-full mt-2 grid grid-cols-3 gap-1">
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">T.O.</span>
-                  <span class="font-led text-base xl:text-lg font-bold led-digits-amber leading-tight">${g.away.timeouts ?? 3}</span>
+              <div class="w-full mt-2.5 grid grid-cols-3 gap-1.5">
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">T.O.</span>
+                  <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${g.away.timeouts ?? 3}</span>
                 </div>
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">CHAL</span>
-                  <span class="font-led text-base xl:text-lg font-bold text-sky-300 leading-tight">${g.away.challenges ?? 2}</span>
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">CHAL</span>
+                  <span class="font-led text-xl xl:text-2xl font-bold text-sky-300 leading-tight">${g.away.challenges ?? 2}</span>
                 </div>
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">PEN</span>
-                  <span class="font-led text-xs xl:text-sm font-bold text-rose-400 leading-tight">${g.away.penalties ?? 0}-${g.away.penaltyYards ?? 0}</span>
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">PEN</span>
+                  <span class="font-led text-sm xl:text-base font-bold text-rose-400 leading-tight">${g.away.penalties ?? 0}-${g.away.penaltyYards ?? 0}</span>
                 </div>
               </div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.away.name}</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.away.name}</span>
             </div>
 
-            <div class="col-span-4 flex flex-col items-center justify-between gap-1.5">
-              <div class="led-housing w-full py-1.5 px-2.5 rounded-xl border-2 border-slate-700 grid grid-cols-[1.45fr_1fr] gap-2 items-center">
+            <div class="col-span-4 flex flex-col items-center justify-between gap-2">
+              <div class="led-housing w-full py-2.5 px-3 rounded-xl border-2 border-slate-700 grid grid-cols-[1.45fr_1fr] gap-2 items-center">
                 <div class="text-center border-r border-slate-800 pr-2">
-                  <div class="text-[9px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'GAME CLOCK'}</div>
-                  <div id="live-game-clock" class="font-led text-3xl xl:text-4xl font-bold led-digits-red leading-none">${g.clock}</div>
+                  <div class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5">${g.overtimeLabel ? `${g.overtimeLabel} CLOCK` : 'GAME CLOCK'}</div>
+                  <div id="live-game-clock" class="font-led text-4xl xl:text-5xl font-bold led-digits-red leading-none">${g.clock}</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-[9px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">PLAY</div>
-                  <div class="font-led text-3xl xl:text-4xl font-bold led-digits-amber leading-none">:${g.playClock ?? '25'}</div>
+                  <div class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5">PLAY</div>
+                  <div class="font-led text-4xl xl:text-5xl font-bold led-digits-amber leading-none">:${g.playClock ?? '25'}</div>
                 </div>
               </div>
 
-              <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-2 py-1 grid grid-cols-3 gap-1 text-center">
+              <div class="w-full bg-[#090b10] border border-slate-700/80 rounded-lg px-2.5 py-1.5 grid grid-cols-3 gap-1 text-center">
                 <div class="flex flex-col items-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400">BALL ON</span>
-                  <span class="font-led text-xs font-bold text-sky-300">${g.ballOn}</span>
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400">BALL ON</span>
+                  <span class="font-led text-sm xl:text-base font-bold text-sky-300">${g.ballOn}</span>
                 </div>
                 <div class="flex flex-col items-center border-l border-slate-800">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400">SACKS</span>
-                  <span class="font-led text-xs font-bold text-white">${g.away.sacks ?? 0}-${g.home.sacks ?? 0}</span>
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400">SACKS</span>
+                  <span class="font-led text-sm xl:text-base font-bold text-white">${g.away.sacks ?? 0}-${g.home.sacks ?? 0}</span>
                 </div>
                 <div class="flex flex-col items-center border-l border-slate-800">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400">INT</span>
-                  <span class="font-led text-xs font-bold text-amber-300">${g.away.ints ?? 0}-${g.home.ints ?? 0}</span>
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400">INT</span>
+                  <span class="font-led text-sm xl:text-base font-bold text-amber-300">${g.away.ints ?? 0}-${g.home.ints ?? 0}</span>
                 </div>
               </div>
 
-              <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-1.5">
-                <div class="flex items-center justify-between px-1.5 mb-1">
-                  <span class="font-condensed text-xs xl:text-sm font-extrabold tracking-widest text-amber-400">QUARTER</span>
-                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-300">${g.downDistance}</span>
+              <div class="w-full bg-[#0b0d12] border-2 border-slate-700/90 rounded-xl p-2">
+                <div class="flex items-center justify-between px-1.5 mb-1.5">
+                  <span class="font-condensed text-sm xl:text-base font-extrabold tracking-widest text-amber-400">QUARTER</span>
+                  <span class="font-condensed text-xs xl:text-sm font-bold tracking-wider text-slate-300">${g.downDistance}</span>
                 </div>
-                <div class="grid grid-cols-5 gap-1">
+                <div class="grid grid-cols-5 gap-1.5">
                   ${[1, 2, 3, 4].map(q => {
                     const isLit = !g.overtimeLabel && g.quarter === q;
                     return `
-                      <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                        <span class="period-bulb ${isLit ? 'lit' : ''} mb-0.5"></span>
-                        <span class="font-condensed text-xs xl:text-sm font-bold ${isLit ? 'text-white' : 'text-slate-500'}">Q${q}</span>
+                      <div class="flex flex-col items-center justify-center bg-[#131720] border ${isLit ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                        <span class="period-bulb ${isLit ? 'lit' : ''} mb-1"></span>
+                        <span class="font-condensed text-sm xl:text-base font-bold ${isLit ? 'text-white' : 'text-slate-500'}">Q${q}</span>
                       </div>
                     `;
                   }).join('')}
-                  <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1">
-                    <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-0.5"></span>
-                    <span class="font-condensed text-xs xl:text-sm font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
+                  <div class="flex flex-col items-center justify-center bg-[#131720] border ${g.overtimeLabel ? 'border-red-500/80 bg-red-950/25' : 'border-slate-800'} rounded-lg py-1.5">
+                    <span class="period-bulb ${g.overtimeLabel ? 'lit' : ''} mb-1"></span>
+                    <span class="font-condensed text-sm xl:text-base font-bold ${g.overtimeLabel ? 'text-amber-300' : 'text-slate-500'}">${g.overtimeLabel || 'OT'}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-3">
-              <div class="flex items-center justify-center gap-2 mb-1.5 w-full">
+            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-4">
+              <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
                 ${homeHasPoss ? footballSvg : ''}
-                ${logoImgTag('NFL', g.home.abbr, 'w-7 h-7 object-contain')}
-                <span class="font-condensed text-2xl xl:text-3xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+                ${logoImgTag('NFL', g.home.abbr, 'w-8 h-8 object-contain')}
+                <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
               </div>
-              <div class="led-housing w-full py-2 rounded-lg text-center">
-                <span class="font-led text-5xl xl:text-6xl font-bold led-digits-amber">${String(g.home.score).padStart(2, '0')}</span>
+              <div class="led-housing w-full py-3 rounded-lg text-center">
+                <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.home.score).padStart(2, '0')}</span>
               </div>
-              <div class="w-full mt-2 grid grid-cols-3 gap-1">
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">T.O.</span>
-                  <span class="font-led text-base xl:text-lg font-bold led-digits-amber leading-tight">${g.home.timeouts ?? 3}</span>
+              <div class="w-full mt-2.5 grid grid-cols-3 gap-1.5">
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">T.O.</span>
+                  <span class="font-led text-xl xl:text-2xl font-bold led-digits-amber leading-tight">${g.home.timeouts ?? 3}</span>
                 </div>
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">CHAL</span>
-                  <span class="font-led text-base xl:text-lg font-bold text-sky-300 leading-tight">${g.home.challenges ?? 2}</span>
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">CHAL</span>
+                  <span class="font-led text-xl xl:text-2xl font-bold text-sky-300 leading-tight">${g.home.challenges ?? 2}</span>
                 </div>
-                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-1.5 py-1 flex flex-col items-center justify-center">
-                  <span class="font-condensed text-[9px] font-bold tracking-wider text-slate-400 uppercase">PEN</span>
-                  <span class="font-led text-xs xl:text-sm font-bold text-rose-400 leading-tight">${g.home.penalties ?? 0}-${g.home.penaltyYards ?? 0}</span>
+                <div class="bg-[#080a0f] border border-slate-800 rounded-lg px-2 py-1.5 flex flex-col items-center justify-center">
+                  <span class="font-condensed text-[11px] font-bold tracking-wider text-slate-400 uppercase">PEN</span>
+                  <span class="font-led text-sm xl:text-base font-bold text-rose-400 leading-tight">${g.home.penalties ?? 0}-${g.home.penaltyYards ?? 0}</span>
                 </div>
               </div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 truncate max-w-full">${g.home.name}</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-slate-300 mt-2 truncate max-w-full">${g.home.name}</span>
             </div>
           </div>
 
-          <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2 flex items-center gap-2.5 text-xs font-semibold text-slate-300">
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-[11px] font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
-            <span class="truncate text-slate-200">${g.lastPlay || 'Live NFL Game in Progress'}</span>
+          <div class="bg-[#090b10] border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3 text-base xl:text-lg font-bold text-slate-200">
+            <span class="px-2.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-xs xl:text-sm font-bold tracking-wider text-sky-300 shrink-0">LAST PLAY</span>
+            <span class="truncate text-white">${g.lastPlay || 'Live NFL Game in Progress'}</span>
           </div>
         `;
         return;
@@ -3745,16 +3998,23 @@
       const last = data.lastGame;
       const next = data.nextGame;
       const isOffseason = last.away.abbr === '—' || String(last.date || '').includes('OFFSEASON');
-      container.className = 'col-span-7 bg-[#101623]/95 border border-[#232f46] rounded-2xl p-5 grid grid-cols-12 gap-5';
+      container.className = 'col-span-8 bg-[#101623]/95 border border-[#232f46] rounded-2xl p-5 grid grid-cols-12 gap-4';
 
       if (isOffseason) {
         const myStanding = data.standings.find(s => s.isTarget) || data.standings[0];
-        const recordText = sport === 'NHL'
-          ? `${myStanding.w}-${myStanding.l}-${myStanding.otl} (${myStanding.pts} PTS)`
+        const divLeader = data.standings[0];
+        const recordMain = sport === 'NHL'
+          ? `${myStanding.w}-${myStanding.l}-${myStanding.otl}`
           : (sport === 'NFL' && (myStanding.t || 0) > 0)
-            ? `${myStanding.w}-${myStanding.l}-${myStanding.t} (${myStanding.pct})`
-            : `${myStanding.w}-${myStanding.l} (${myStanding.pct})`;
+            ? `${myStanding.w}-${myStanding.l}-${myStanding.t}`
+            : `${myStanding.w}-${myStanding.l}`;
+        const recordSub = sport === 'NHL'
+          ? `${myStanding.pts} PTS`
+          : `${myStanding.pct} WIN%`;
 
+        let daysNumStr = '—';
+        let hoursNumStr = '—';
+        let diffDaysNum = null;
         let daysBadge = 'OFFSEASON';
         const nextDateMatch = String(next.date || '').match(/([A-Z]{3})\s+(\d{1,2})/);
         if (nextDateMatch) {
@@ -3763,59 +4023,201 @@
           const dayNum = parseInt(nextDateMatch[2], 10);
           if (mIdx !== undefined && !isNaN(dayNum)) {
             const now = new Date();
-            let target = new Date(now.getFullYear(), mIdx, dayNum);
-            if (target < now) target = new Date(now.getFullYear() + 1, mIdx, dayNum);
-            const diffDays = Math.max(1, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+            let target = new Date(now.getFullYear(), mIdx, dayNum, 13, 0, 0);
+            if (target < now) target = new Date(now.getFullYear() + 1, mIdx, dayNum, 13, 0, 0);
+            const diffMs = Math.max(0, target - now);
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffHrs = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+            diffDaysNum = diffDays;
+            daysNumStr = String(diffDays);
+            hoursNumStr = String(diffHrs).padStart(2, '0');
             daysBadge = `${diffDays} DAYS AWAY`;
           }
         }
 
-        const offseasonBoxClass = sport === 'MLB'
-          ? 'col-span-7 fenway-board rounded-xl p-5 flex flex-col justify-between'
-          : 'col-span-7 bg-[#0b101b] border border-slate-800 rounded-xl p-5 flex flex-col justify-between';
-        const headerBorderClass = sport === 'MLB' ? 'border-[#2e5c42]' : 'border-slate-800';
-        const subPanelClass = sport === 'MLB'
-          ? 'bg-[#091a11] border border-[#2a543c] rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs'
-          : 'bg-slate-900/90 border border-slate-800 rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs';
+        const expandOffseasonFullWidth = diffDaysNum === null || diffDaysNum > 30;
+
+        const sportOffseasonMap = {
+          MLB: {
+            countdownLabel: 'COUNTDOWN TO OPENING DAY',
+            openerHeading: 'OPENING DAY',
+            keyDates: [
+              { date: '2/11', label: 'Pitchers & Catchers Report' },
+              { date: '2/20', label: 'Spring Training Games Begin' },
+              { date: '3/25', label: 'MLB Opening Day' }
+            ]
+          },
+          NBA: {
+            countdownLabel: 'COUNTDOWN TO TIP-OFF',
+            openerHeading: 'SEASON OPENER',
+            keyDates: [
+              { date: '6/25', label: 'NBA Draft Night' },
+              { date: '7/01', label: 'NBA Free Agency Opens' },
+              { date: '10/20', label: 'Regular Season Tip-Off' }
+            ]
+          },
+          NHL: {
+            countdownLabel: 'COUNTDOWN TO PUCK DROP',
+            openerHeading: 'SEASON OPENER',
+            keyDates: [
+              { date: '6/26', label: 'NHL Entry Draft' },
+              { date: '7/01', label: 'NHL Free Agency Opens' },
+              { date: '10/07', label: 'Regular Season Puck Drop' }
+            ]
+          },
+          NFL: {
+            countdownLabel: 'COUNTDOWN TO KICKOFF',
+            openerHeading: 'WEEK 1 KICKOFF',
+            keyDates: [
+              { date: '4/23', label: 'NFL Draft — Round 1' },
+              { date: '7/22', label: 'Training Camp Opens' },
+              { date: '9/10', label: 'NFL Kickoff Weekend' }
+            ]
+          }
+        };
+        const offMeta = sportOffseasonMap[sport] || sportOffseasonMap.MLB;
+        const topHeadline = (data.news && data.news[0]) ? data.news[0] : `${data.name} offseason roster & schedule updates active.`;
+        const finishDetail = myStanding.rank === 1
+          ? `${data.division} CHAMPIONS`
+          : (sport === 'NHL' && divLeader
+              ? `${Math.max(0, (divLeader.pts || 0) - (myStanding.pts || 0))} PTS BACK`
+              : `${myStanding.gb === '-' ? '0' : myStanding.gb} GB`);
+
+        const isMlb = sport === 'MLB';
+        const colSpanClass = expandOffseasonFullWidth ? 'col-span-12' : 'col-span-8';
+        const offseasonBoxClass = isMlb
+          ? `${colSpanClass} fenway-board rounded-xl p-5 flex flex-col justify-between gap-3`
+          : `${colSpanClass} bg-[#0b101b] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-3`;
+        const headerBorderClass = isMlb ? 'border-[#2e5c42]' : 'border-slate-800';
+        const tileBgClass = isMlb
+          ? 'bg-[#091a11] border border-[#2a543c]'
+          : 'bg-[#111827] border border-slate-800/90';
+        const accentLabelClass = isMlb ? 'text-emerald-300/85' : 'text-sky-400';
+
+        const openerBannerHtml = (expandOffseasonFullWidth && next.opponentAbbr) ? `
+          <div class="${tileBgClass} rounded-xl px-4 py-2.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="px-2.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 font-condensed text-xs font-bold tracking-wider text-sky-300 uppercase shrink-0">${offMeta.openerHeading}</span>
+              ${logoImgTag(sport, next.opponentAbbr, 'w-7 h-7 object-contain')}
+              <span class="font-condensed text-lg xl:text-xl font-bold text-white truncate">${next.opponent}</span>
+              <span class="text-xs font-semibold text-slate-400 hidden sm:inline truncate">• ${next.venue}</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-condensed text-sm xl:text-base font-bold text-amber-300">${next.date}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-700/80">${next.broadcast}</span>
+            </div>
+          </div>
+        ` : '';
 
         container.innerHTML = `
           <div class="${offseasonBoxClass}">
-            <div class="flex items-center justify-between border-b ${headerBorderClass} pb-2.5">
-              <span class="font-condensed text-base xl:text-lg font-bold tracking-wider ${sport === 'MLB' ? 'text-emerald-200' : 'text-slate-300'} uppercase">SEASON STATUS</span>
+            <!-- Top Header Bar -->
+            <div class="flex items-center justify-between border-b ${headerBorderClass} pb-2.5 shrink-0">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="font-condensed text-base xl:text-lg font-bold tracking-wider ${isMlb ? 'text-emerald-200' : 'text-slate-200'} uppercase">OFFSEASON COMMAND CENTER</span>
+              </div>
               <span class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-xs font-extrabold uppercase text-amber-300">
                 ${daysBadge}
               </span>
             </div>
 
-            <div class="my-auto flex items-center gap-4 py-3">
-              <div class="w-16 h-16 xl:w-20 xl:h-20 rounded-2xl bg-white border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
-                <img src="${getTeamLogoUrl(sport, data.abbr)}" alt="${data.name}" class="w-full h-full object-contain" onerror="this.style.display='none'" />
+            <!-- Hero Team Status + Key Offseason Dates + Stacked Countdown Box -->
+            <div class="flex items-center justify-between gap-4 py-1">
+              <div class="flex items-center gap-4 min-w-0 flex-1">
+                <div class="w-16 h-16 xl:w-20 xl:h-20 rounded-2xl bg-white border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+                  <img src="${getTeamLogoUrl(sport, data.abbr)}" alt="${data.name}" class="w-full h-full object-contain" onerror="this.style.display='none'" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-condensed text-3xl xl:text-4xl font-extrabold text-white tracking-wide leading-none">OFFSEASON</div>
+                  <div class="mt-2 flex flex-col gap-1">
+                    ${offMeta.keyDates.map(kd => `
+                      <div class="flex items-center gap-2 text-xs xl:text-sm leading-tight">
+                        <span class="font-led font-bold text-amber-300 shrink-0">${kd.date}</span>
+                        <span class="text-slate-500 font-bold">-</span>
+                        <span class="font-semibold ${isMlb ? 'text-emerald-100' : 'text-slate-200'} truncate">${kd.label}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
               </div>
-              <div class="min-w-0">
-                <div class="font-condensed text-3xl xl:text-4xl font-extrabold text-white tracking-wide leading-none">OFFSEASON</div>
-                <div class="text-sm font-semibold ${sport === 'MLB' ? 'text-emerald-200/90' : 'text-slate-300'} mt-1.5">Roster Moves &amp; Preseason Prep Active</div>
-                <div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-black/35 border border-white/10 font-led text-xs text-amber-300">
-                  <span>LAST RECORD: ${recordText}</span>
-                  <span>•</span>
-                  <span>#${myStanding.rank} ${data.division}</span>
+
+              <!-- Digital Countdown Readout (Label Above Days & Hours) -->
+              <div class="${tileBgClass} rounded-xl px-4 py-2.5 flex flex-col items-center justify-center shrink-0 shadow-inner">
+                <div class="font-condensed text-[11px] xl:text-xs font-extrabold tracking-widest ${accentLabelClass} uppercase border-b ${headerBorderClass} pb-1 mb-1.5 w-full text-center whitespace-nowrap">
+                  ${offMeta.countdownLabel}
+                </div>
+                <div class="flex items-center justify-center gap-3.5">
+                  <div class="text-center">
+                    <div class="font-led text-3xl xl:text-4xl font-bold text-amber-300 leading-none">${daysNumStr}</div>
+                    <div class="font-condensed text-[10px] font-bold tracking-widest text-slate-400 uppercase mt-1">DAYS</div>
+                  </div>
+                  <div class="font-led text-2xl text-slate-600 pb-3">:</div>
+                  <div class="text-center">
+                    <div class="font-led text-3xl xl:text-4xl font-bold text-white leading-none">${hoursNumStr}</div>
+                    <div class="font-condensed text-[10px] font-bold tracking-widest text-slate-400 uppercase mt-1">HRS</div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="${subPanelClass}">
-              <span class="font-bold uppercase tracking-wider ${sport === 'MLB' ? 'text-emerald-300/80' : 'text-slate-400'}">${sport === 'MLB' ? 'SPRING TRAINING & OPENING DAY' : 'NEXT CAMPAIGN'}</span>
-              <span class="font-semibold text-white truncate ml-2">${next.date}</span>
+            <!-- 3-Column Prior Campaign Recap Strip -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="${tileBgClass} rounded-xl px-3 py-2.5 flex flex-col items-center justify-center text-center min-w-0">
+                <span class="font-condensed text-[11px] font-bold tracking-widest ${accentLabelClass} uppercase">PRIOR RECORD</span>
+                <div class="flex flex-col items-center justify-center mt-1">
+                  <span class="font-led text-2xl xl:text-3xl font-bold text-white leading-none">${recordMain}</span>
+                  <span class="font-condensed text-[10px] font-bold tracking-wider text-amber-300 uppercase mt-0.5">${recordSub}</span>
+                </div>
+              </div>
+
+              <div class="${tileBgClass} rounded-xl px-3 py-2.5 flex flex-col items-center justify-center text-center min-w-0">
+                <span class="font-condensed text-[11px] font-bold tracking-widest ${accentLabelClass} uppercase">DIVISION FINISH</span>
+                <div class="flex flex-col items-center justify-center mt-1">
+                  <span class="font-condensed text-2xl xl:text-3xl font-extrabold text-white leading-none">#${myStanding.rank} ${data.division}</span>
+                  <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-300 uppercase mt-0.5">(${finishDetail})</span>
+                </div>
+              </div>
+
+              <div class="${tileBgClass} rounded-xl px-3 py-2.5 flex flex-col items-center justify-center text-center min-w-0">
+                <span class="font-condensed text-[11px] font-bold tracking-widest ${accentLabelClass} uppercase">CLOSING STREAK</span>
+                <div class="flex flex-col items-center justify-center mt-1">
+                  <span class="font-led text-2xl xl:text-3xl font-bold ${String(myStanding.strk || '').startsWith('W') ? 'text-emerald-400' : (String(myStanding.strk || '').startsWith('L') ? 'text-rose-400' : 'text-white')} leading-none">${myStanding.strk || '—'}</span>
+                  <span class="font-condensed text-[10px] font-bold tracking-wider text-slate-400 uppercase mt-0.5">LAST RUN</span>
+                </div>
+              </div>
+            </div>
+
+            ${openerBannerHtml}
+
+            <!-- Featured Offseason Wire Headline (Auto-Scrolls When Long) -->
+            <div class="${tileBgClass} rounded-xl px-4 py-2.5 flex items-center gap-3 min-w-0 overflow-hidden">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 font-condensed text-xs font-bold tracking-wider text-amber-300 uppercase shrink-0">TEAM WIRE</span>
+              <div class="flex-1 min-w-0 overflow-hidden">
+                ${topHeadline.length > 44
+                  ? `<div class="wire-marquee-track text-sm xl:text-base font-bold text-white">
+                       <span class="pr-12">${topHeadline}</span>
+                       <span class="pr-12">${topHeadline}</span>
+                     </div>`
+                  : `<div class="text-sm xl:text-base font-bold text-white whitespace-nowrap">${topHeadline}</div>`
+                }
+              </div>
             </div>
           </div>
 
-          ${renderNextGameColumn(next, sport === 'MLB' ? 'OPENING DAY' : 'UP NEXT')}
+          ${expandOffseasonFullWidth ? '' : renderNextGameColumn(sport, next, sport === 'MLB' ? 'OPENING DAY' : 'UP NEXT')}
         `;
         return;
       }
 
       if (sport === 'MLB') {
+        const awayParts = splitTeamLocationAndNickname('MLB', last.away.abbr, last.away.name);
+        const homeParts = splitTeamLocationAndNickname('MLB', last.home.abbr, last.home.name);
+        const awayWon = last.away.r > last.home.r;
+        const homeWon = last.home.r > last.away.r;
+
         container.innerHTML = `
-          <div class="col-span-7 fenway-board rounded-xl p-4 flex flex-col justify-between">
+          <div class="col-span-8 fenway-board rounded-xl p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between border-b border-[#2e5c42] pb-2">
               <span class="font-condensed text-base xl:text-lg font-bold tracking-wider text-emerald-200 uppercase">${last.date}</span>
               <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase ${last.teamWon ? 'bg-emerald-400 text-slate-950' : 'bg-rose-600 text-white'}">
@@ -3823,28 +4225,55 @@
               </span>
             </div>
 
-            <div class="my-auto py-1.5">
-              <div class="grid grid-cols-[1fr_repeat(3,56px)] gap-2 items-center text-center">
-                <div class="text-left pl-2 font-condensed text-xs font-bold tracking-widest text-emerald-200/80">CLUB</div>
-                <div class="font-condensed text-sm font-extrabold text-amber-300">R</div>
-                <div class="font-condensed text-sm font-extrabold text-emerald-100">H</div>
-                <div class="font-condensed text-sm font-extrabold text-emerald-100">E</div>
-
-                <div class="text-left pl-2 font-condensed text-lg xl:text-xl font-bold text-white flex items-center gap-2 truncate">
-                  ${logoImgTag('MLB', last.away.abbr, 'w-5 h-5 object-contain')}
-                  <span class="truncate">${last.away.name}</span>
+            <div class="grid grid-cols-2 gap-3 my-auto py-1.5">
+              <!-- Away Club Stacked Card -->
+              <div class="bg-[#091a11] border ${awayWon ? 'border-amber-400/60 shadow-[0_0_16px_rgba(251,191,36,0.14)]' : 'border-[#2a543c] opacity-90'} rounded-xl px-4 py-2.5 flex flex-col justify-between gap-2 min-w-0">
+                <div class="flex items-center justify-center gap-3 min-w-0">
+                  ${logoImgTag('MLB', last.away.abbr, 'w-11 h-11 xl:w-12 xl:h-12 object-contain')}
+                  <div class="text-left min-w-0 leading-tight">
+                    ${awayParts.city ? `<div class="font-condensed text-xs xl:text-sm font-bold tracking-widest text-emerald-200/80 uppercase truncate">${awayParts.city}</div>` : ''}
+                    <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white uppercase truncate">${awayParts.nickname}</div>
+                  </div>
                 </div>
-                <div class="fenway-tile h-9 text-lg ${last.away.r > last.home.r ? 'text-amber-300' : 'text-white'}">${last.away.r}</div>
-                <div class="fenway-tile h-9 text-lg">${last.away.h}</div>
-                <div class="fenway-tile h-9 text-lg">${last.away.e}</div>
-
-                <div class="text-left pl-2 font-condensed text-lg xl:text-xl font-bold text-white flex items-center gap-2 truncate">
-                  ${logoImgTag('MLB', last.home.abbr, 'w-5 h-5 object-contain')}
-                  <span class="truncate">${last.home.name}</span>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-[#224732]">
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-amber-300 mb-0.5">R</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl ${awayWon ? 'text-amber-300 border-amber-400/60' : 'text-white'}">${last.away.r}</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-emerald-200/80 mb-0.5">H</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl">${last.away.h}</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-emerald-200/80 mb-0.5">E</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl">${last.away.e}</div>
+                  </div>
                 </div>
-                <div class="fenway-tile h-9 text-lg ${last.home.r > last.away.r ? 'text-amber-300' : 'text-white'}">${last.home.r}</div>
-                <div class="fenway-tile h-9 text-lg">${last.home.h}</div>
-                <div class="fenway-tile h-9 text-lg">${last.home.e}</div>
+              </div>
+
+              <!-- Home Club Stacked Card -->
+              <div class="bg-[#091a11] border ${homeWon ? 'border-amber-400/60 shadow-[0_0_16px_rgba(251,191,36,0.14)]' : 'border-[#2a543c] opacity-90'} rounded-xl px-4 py-2.5 flex flex-col justify-between gap-2 min-w-0">
+                <div class="flex items-center justify-center gap-3 min-w-0">
+                  ${logoImgTag('MLB', last.home.abbr, 'w-11 h-11 xl:w-12 xl:h-12 object-contain')}
+                  <div class="text-left min-w-0 leading-tight">
+                    ${homeParts.city ? `<div class="font-condensed text-xs xl:text-sm font-bold tracking-widest text-emerald-200/80 uppercase truncate">${homeParts.city}</div>` : ''}
+                    <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white uppercase truncate">${homeParts.nickname}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-[#224732]">
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-amber-300 mb-0.5">R</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl ${homeWon ? 'text-amber-300 border-amber-400/60' : 'text-white'}">${last.home.r}</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-emerald-200/80 mb-0.5">H</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl">${last.home.h}</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="font-condensed text-[10px] font-extrabold tracking-widest text-emerald-200/80 mb-0.5">E</span>
+                    <div class="fenway-tile w-full h-10 text-xl xl:text-2xl">${last.home.e}</div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -3871,7 +4300,7 @@
                     <div class="bg-[#0d2418] border border-[#254d36] rounded px-2 py-1 min-w-0">
                       <div class="text-[10px] font-condensed font-bold tracking-wider text-emerald-300 uppercase">${tp.label}</div>
                       <div class="text-xs font-bold text-white truncate">${tp.name}</div>
-                      <div class="font-led text-sm xl:text-base text-amber-300 font-bold">${tp.stat}</div>
+                      <div class="font-led text-base xl:text-lg text-amber-300 font-bold">${tp.stat}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -3879,7 +4308,7 @@
             </div>
           </div>
 
-          ${renderNextGameColumn(next, 'UP NEXT')}
+          ${renderNextGameColumn(sport, next, 'UP NEXT')}
         `;
         return;
       }
@@ -3887,9 +4316,13 @@
       // NON-MLB POST-GAME + NEXT SCHEDULED GAME
       const topPlayers = last.topPlayers || [];
       const tpCols = (sport === 'NBA' || sport === 'NHL' || sport === 'NFL') ? 'grid-cols-2' : 'grid-cols-3';
+      const awayParts = splitTeamLocationAndNickname(sport, last.away.abbr, last.away.name);
+      const homeParts = splitTeamLocationAndNickname(sport, last.home.abbr, last.home.name);
+      const awayWon = last.away.score > last.home.score;
+      const homeWon = last.home.score > last.away.score;
 
       container.innerHTML = `
-        <div class="col-span-7 bg-[#0b101b] border border-slate-800 rounded-xl p-4 flex flex-col justify-between min-h-0">
+        <div class="col-span-8 bg-[#0b101b] border border-slate-800 rounded-xl p-4 flex flex-col justify-between min-h-0">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
             <span class="font-condensed text-base xl:text-lg font-bold tracking-wider text-slate-300 uppercase">${last.date}</span>
             <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase ${last.teamWon ? 'bg-emerald-500 text-slate-950' : 'bg-rose-600 text-white'}">
@@ -3898,19 +4331,26 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3 my-auto py-1.5 shrink-0">
-            <div class="bg-[#121929] border border-slate-800 rounded-xl px-2.5 py-2 text-center flex flex-col items-center min-w-0">
-              <div class="flex items-center justify-center gap-1.5 w-full min-w-0">
-                ${logoImgTag(sport, last.away.abbr, 'w-5 h-5 object-contain')}
-                <span class="font-condensed text-sm xl:text-base font-bold text-slate-300 leading-tight">${last.away.name}</span>
+            <div class="bg-[#121929] border ${awayWon ? 'border-amber-400/55 shadow-[0_0_16px_rgba(251,191,36,0.12)]' : 'border-slate-800 opacity-85'} rounded-xl px-4 py-3 flex flex-col items-center justify-center text-center gap-2.5 min-w-0">
+              <div class="flex items-center justify-center gap-3 w-full min-w-0">
+                ${logoImgTag(sport, last.away.abbr, 'w-11 h-11 xl:w-12 xl:h-12 object-contain')}
+                <div class="text-left min-w-0 leading-tight">
+                  ${awayParts.city ? `<div class="font-condensed text-xs xl:text-sm font-bold tracking-wider text-slate-400 uppercase truncate">${awayParts.city}</div>` : ''}
+                  <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white uppercase truncate">${awayParts.nickname}</div>
+                </div>
               </div>
-              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.away.score > last.home.score ? 'text-amber-300' : 'text-white'}">${last.away.score}</div>
+              <div class="w-full pt-1.5 border-t border-slate-800/80 font-led text-5xl xl:text-6xl font-bold leading-none ${awayWon ? 'text-amber-300' : 'text-slate-200'}">${last.away.score}</div>
             </div>
-            <div class="bg-[#121929] border border-slate-800 rounded-xl px-2.5 py-2 text-center flex flex-col items-center min-w-0">
-              <div class="flex items-center justify-center gap-1.5 w-full min-w-0">
-                ${logoImgTag(sport, last.home.abbr, 'w-5 h-5 object-contain')}
-                <span class="font-condensed text-sm xl:text-base font-bold text-slate-300 leading-tight">${last.home.name}</span>
+
+            <div class="bg-[#121929] border ${homeWon ? 'border-amber-400/55 shadow-[0_0_16px_rgba(251,191,36,0.12)]' : 'border-slate-800 opacity-85'} rounded-xl px-4 py-3 flex flex-col items-center justify-center text-center gap-2.5 min-w-0">
+              <div class="flex items-center justify-center gap-3 w-full min-w-0">
+                ${logoImgTag(sport, last.home.abbr, 'w-11 h-11 xl:w-12 xl:h-12 object-contain')}
+                <div class="text-left min-w-0 leading-tight">
+                  ${homeParts.city ? `<div class="font-condensed text-xs xl:text-sm font-bold tracking-wider text-slate-400 uppercase truncate">${homeParts.city}</div>` : ''}
+                  <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white uppercase truncate">${homeParts.nickname}</div>
+                </div>
               </div>
-              <div class="font-led text-4xl xl:text-5xl font-bold mt-1 ${last.home.score > last.away.score ? 'text-amber-300' : 'text-white'}">${last.home.score}</div>
+              <div class="w-full pt-1.5 border-t border-slate-800/80 font-led text-5xl xl:text-6xl font-bold leading-none ${homeWon ? 'text-amber-300' : 'text-slate-200'}">${last.home.score}</div>
             </div>
           </div>
 
@@ -3920,27 +4360,22 @@
               <div class="grid ${tpCols} gap-2">
                 ${topPlayers.map(tp => {
                   let displayPlayerName = tp.name;
-                  if (sport === 'NFL' && tp.name && tp.name !== '—') {
+                  if (tp.name && tp.name !== '—' && tp.name !== 'None') {
                     const parts = tp.name.trim().split(/\s+/);
                     displayPlayerName = parts.length > 1
                       ? `${parts[0][0].toUpperCase()}. ${parts.slice(1).join(' ')}`
                       : tp.name;
                   }
-                  const hasTwoLines = sport === 'NFL' && tp.statLine1;
+                  const combinedStatText = (sport === 'NFL' && tp.statLine1)
+                    ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
+                    : tp.stat;
                   return `
-                    <div class="bg-[#141d2f] border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 min-w-0">
-                      <div class="min-w-0">
-                        <div class="text-[10px] font-condensed font-bold tracking-wider text-slate-400 uppercase leading-none">${tp.label}</div>
-                        <div class="text-xs xl:text-sm font-extrabold text-white truncate mt-1">${displayPlayerName}</div>
+                    <div class="bg-[#141d2f] border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col justify-center min-w-0">
+                      <div class="text-xs xl:text-sm font-condensed font-bold tracking-wider truncate leading-tight">
+                        <span class="text-sky-400 uppercase">${tp.label}:</span>
+                        <span class="text-white font-sans font-extrabold ml-1">${displayPlayerName}</span>
                       </div>
-                      ${hasTwoLines ? `
-                        <div class="font-led text-sm xl:text-base font-bold shrink-0 text-right leading-tight">
-                          <div class="text-amber-300">${tp.statLine1}</div>
-                          ${tp.statLine2 ? `<div class="text-amber-200/80 text-xs xl:text-sm mt-0.5">${tp.statLine2}</div>` : ''}
-                        </div>
-                      ` : `
-                        <div class="font-led text-xl xl:text-2xl font-bold text-amber-300 shrink-0 text-right leading-none">${tp.stat}</div>
-                      `}
+                      <div class="w-full text-center font-led text-lg xl:text-xl font-bold text-amber-300 truncate leading-tight mt-0.5">${combinedStatText}</div>
                     </div>
                   `;
                 }).join('')}
@@ -3953,29 +4388,113 @@
           `}
         </div>
 
-        ${renderNextGameColumn(next, 'UP NEXT')}
+        ${renderNextGameColumn(sport, next, 'UP NEXT')}
       `;
     }
 
-    function renderNextGameColumn(next, headerLabel = 'UP NEXT') {
+    function splitTeamLocationAndNickname(sport, abbr, fullName) {
+      const meta = getTeamMeta(sport, abbr);
+      const rawName = (fullName || meta.name || abbr || '').trim();
+      const upperName = rawName.toUpperCase();
+      const nick = (meta.shortName || '').toUpperCase();
+
+      if (nick && upperName.endsWith(nick) && upperName.length > nick.length) {
+        const city = rawName.slice(0, rawName.length - nick.length).trim();
+        return { city: city.toUpperCase(), nickname: nick };
+      }
+      const parts = rawName.split(/\s+/);
+      if (parts.length > 1) {
+        return {
+          city: parts.slice(0, -1).join(' ').toUpperCase(),
+          nickname: parts[parts.length - 1].toUpperCase()
+        };
+      }
+      return { city: '', nickname: upperName };
+    }
+
+    function formatNextGameCountdown(sport, isoDate) {
+      if (!isoDate) return '';
+      const target = new Date(isoDate);
+      if (isNaN(target.getTime())) return '';
+      const diffMs = target.getTime() - Date.now();
+      const startVerb =
+        sport === 'MLB' ? 'FIRST PITCH' :
+        sport === 'NHL' ? 'PUCK DROP' :
+        sport === 'NFL' ? 'KICKOFF' : 'TIP-OFF';
+
+      if (diffMs <= 0) return `${startVerb} IMMINENT`;
+      const totalMins = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMins / (60 * 24));
+      const hours = Math.floor((totalMins % (60 * 24)) / 60);
+      const mins = totalMins % 60;
+
+      if (days > 0) return `${startVerb} IN ${days}D ${hours}H`;
+      if (hours > 0) return `${startVerb} IN ${hours}H ${mins}M`;
+      return `${startVerb} IN ${Math.max(1, mins)}M`;
+    }
+
+    function renderNextGameColumn(sport, next, headerLabel = 'UP NEXT') {
+      const rawOpp = String(next.opponent || '').trim();
+      let prefix = next.prefix || '';
+      let oppName = next.opponentName || rawOpp;
+      if (!prefix) {
+        const m = rawOpp.match(/^(@|vs\.?)\s+(.+)$/i);
+        if (m) {
+          prefix = m[1].toLowerCase().startsWith('v') ? 'vs' : '@';
+          oppName = m[2];
+        }
+      }
+
+      const data = state.sportDatasets[sport];
+      const oppMetaLine = [next.opponentRecord, next.opponentStanding].filter(Boolean).join(' • ');
+      const countdownText = formatNextGameCountdown(sport, next.isoDate);
+
       return `
-        <div class="col-span-5 bg-[#0b101b] border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <span class="font-condensed text-lg font-bold tracking-wider text-sky-400 uppercase">${headerLabel}</span>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-900 px-2.5 py-1 rounded border border-slate-800">${next.broadcast}</span>
+        <div class="col-span-4 bg-[#0b101b] border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-2.5 min-w-0">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
+            <span class="font-condensed text-base xl:text-lg font-bold tracking-wider text-sky-400 uppercase">${headerLabel}</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 bg-slate-900 px-2.5 py-0.5 rounded border border-slate-700/80 truncate ml-1">${next.broadcast}</span>
           </div>
 
-          <div class="my-auto py-2">
-            <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">NEXT MATCHUP</div>
-            <div class="font-condensed text-3xl font-extrabold text-white leading-tight">${next.opponent}</div>
-            <div class="mt-3 inline-block px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 font-condensed text-lg font-bold text-amber-300">
+          <!-- Featured Opponent Matchup Box -->
+          <div class="bg-[#111827] border border-slate-800/90 rounded-xl p-3.5 flex flex-col justify-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-3 min-w-0">
+              ${next.opponentAbbr ? `<div class="shrink-0">${logoImgTag(sport, next.opponentAbbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}</div>` : ''}
+              <div class="flex items-baseline gap-2 min-w-0 flex-1">
+                ${prefix ? `<span class="font-condensed text-2xl xl:text-3xl font-bold text-sky-400 shrink-0">${prefix}</span>` : ''}
+                <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white leading-tight whitespace-normal min-w-0">${oppName}</div>
+              </div>
+            </div>
+
+            ${oppMetaLine ? `
+              <div class="pt-1.5 border-t border-slate-800/80 text-xs xl:text-sm font-led font-bold tracking-wider text-slate-300 uppercase">
+                ${oppMetaLine}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Opponent Season Record Snapshot -->
+          ${next.opponentAbbr && data ? `
+            <div class="bg-[#111827] border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex flex-col items-center justify-center text-center min-w-0 shrink-0">
+              <span class="font-condensed text-[11px] font-bold tracking-widest text-amber-300 uppercase">${next.opponentAbbr} SEASON RECORD</span>
+              <span class="font-led text-xl xl:text-2xl font-bold text-white leading-tight mt-0.5">${next.opponentRecord || '—'}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate max-w-full mt-0.5">${next.opponentStanding || getTeamMeta(sport, next.opponentAbbr).division}</span>
+            </div>
+          ` : ''}
+
+          <!-- Date, Broadcast Time & Venue Box -->
+          <div class="bg-[#111827] border border-slate-800/90 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5 shrink-0">
+            <div class="inline-flex items-center justify-center w-full px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 font-condensed text-base xl:text-lg font-bold text-amber-300 text-center">
               ${next.date}
             </div>
-            <p class="text-sm text-slate-400 mt-3">${next.venue}</p>
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-400 pt-0.5">
+              <span class="truncate">${next.venue}</span>
+            </div>
           </div>
 
-          <div class="pt-2.5 border-t border-slate-800 text-xs font-semibold text-slate-300">
-            ${next.probable}
+          <div class="pt-1.5 border-t border-slate-800 flex items-center justify-between gap-2 text-xs xl:text-sm font-bold uppercase tracking-wider shrink-0">
+            <span class="text-amber-300 truncate">${countdownText || next.probable}</span>
+            <span class="text-slate-400 shrink-0">${prefix === '@' ? 'AWAY' : (prefix === 'vs' ? 'HOME' : '')}</span>
           </div>
         </div>
       `;
@@ -3996,22 +4515,29 @@
 
       grid.className = `grid ${colClass} gap-3 flex-1 min-h-0`;
 
-      grid.innerHTML = displayStats.map((s) => `
+      grid.innerHTML = displayStats.map((s) => {
+        let displayVal = s.value;
+        if (sport === 'NBA') {
+          const num = parseFloat(displayVal);
+          if (!isNaN(num)) displayVal = num.toFixed(1);
+        }
+        return `
         <div class="bg-[#121929] border border-[#24314a] rounded-xl px-3 py-2 flex flex-col items-center justify-between text-center shadow-md hover:border-sky-500/50 transition min-h-0">
           <div class="w-full">
             <span class="font-condensed text-xs xl:text-sm font-bold tracking-widest text-sky-400 uppercase truncate block">${s.label}</span>
           </div>
 
           <div class="my-auto flex items-center justify-center">
-            <div class="font-led text-3xl xl:text-4xl font-bold text-white tracking-tight leading-none">${s.value}</div>
+            <div class="font-led text-4xl xl:text-5xl font-bold text-white tracking-tight leading-none">${displayVal}</div>
           </div>
 
-          <div class="w-full border-t border-slate-800/90 pt-1 flex flex-col items-center justify-center">
-            <div class="text-xs xl:text-sm font-extrabold text-slate-100 truncate max-w-full">${s.player}</div>
-            <div class="text-[10px] font-semibold text-slate-400 truncate max-w-full">${s.sub}</div>
+          <div class="w-full border-t border-slate-800/90 pt-1.5 flex flex-col items-center justify-center">
+            <div class="text-sm xl:text-base font-extrabold text-slate-100 truncate max-w-full">${s.player}</div>
+            <div class="text-[11px] font-semibold text-slate-400 truncate max-w-full">${s.sub}</div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     /**

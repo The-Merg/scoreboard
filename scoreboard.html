@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Scoreboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -702,12 +702,54 @@
         </div>
       </div>
 
+      <!-- Live Game Polling Interval Setting -->
+      <div class="px-6 pb-5">
+        <div class="bg-[#131b2e] border border-slate-700/90 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-condensed text-lg font-bold tracking-wide text-white uppercase">LIVE GAME POLLING INTERVAL</div>
+              <p class="text-xs text-slate-400">How often active live game scores, clocks, plays, and leaders refresh automatically.</p>
+            </div>
+          </div>
+
+          <div class="bg-[#090d16] border border-slate-700 rounded-lg px-3.5 py-2 flex items-center gap-2">
+            <label for="settings-live-poll-seconds" class="text-xs font-bold uppercase tracking-wider text-slate-400">EVERY</label>
+            <select id="settings-live-poll-seconds" class="dpad-focusable bg-transparent text-sm font-bold text-emerald-300 focus:outline-none cursor-pointer">
+              <option value="10" class="bg-[#090d16] text-white">10 SEC</option>
+              <option value="15" class="bg-[#090d16] text-white">15 SEC</option>
+              <option value="20" class="bg-[#090d16] text-white">20 SEC</option>
+              <option value="25" class="bg-[#090d16] text-white">25 SEC</option>
+              <option value="30" class="bg-[#090d16] text-white">30 SEC</option>
+              <option value="35" class="bg-[#090d16] text-white">35 SEC</option>
+              <option value="40" class="bg-[#090d16] text-white">40 SEC</option>
+              <option value="45" class="bg-[#090d16] text-white">45 SEC</option>
+              <option value="50" class="bg-[#090d16] text-white">50 SEC</option>
+              <option value="55" class="bg-[#090d16] text-white">55 SEC</option>
+              <option value="60" class="bg-[#090d16] text-white">60 SEC</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <!-- Modal Footer Actions -->
       <div class="px-6 py-4 bg-[#0b101b] border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <button id="settings-reset-btn" class="dpad-focusable px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700">
             RESET TO DEFAULTS
           </button>
+          <!-- Export / Import JSON Configuration Buttons -->
+          <button id="settings-export-json-btn" type="button" class="dpad-focusable px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40">
+            ⬇ EXPORT JSON
+          </button>
+          <button id="settings-import-json-btn" type="button" class="dpad-focusable px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40">
+            ⬆ IMPORT JSON
+          </button>
+          <input id="settings-import-json-input" type="file" accept=".json,application/json" class="hidden" />
           <!-- Live Scoreboard Preview Toggle (Inside Settings) -->
           <button id="live-toggle-btn" class="dpad-focusable flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20">
             <span id="live-toggle-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
@@ -1000,6 +1042,25 @@
       }
     }
 
+    function loadLivePollSeconds() {
+      const valid = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+      try {
+        const val = Number(localStorage.getItem('tv_dashboard_live_poll_sec_v1'));
+        if (valid.includes(val)) return val;
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return 10;
+    }
+
+    function saveLivePollSeconds(seconds) {
+      try {
+        localStorage.setItem('tv_dashboard_live_poll_sec_v1', String(seconds));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
     function applyCrtModeClass() {
       const viewport = document.getElementById('tv-viewport');
       if (!viewport) return;
@@ -1011,10 +1072,13 @@
       followedTeams: loadFollowedTeams(),
       autoCycle: loadAutoCycleSettings(),
       crtMode: loadCrtModeSetting(),
+      livePollSeconds: loadLivePollSeconds(),
       autoCycleTimeout: null,
       sportDatasets: {},
       previewLive: false,
       liveClockInterval: null,
+      livePollInterval: null,
+      isPollingLive: false,
       focusIndex: 0
     };
 
@@ -1965,15 +2029,19 @@
           if (sport === 'MLB' && activeLiveEvent.id) {
             const sumJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=${activeLiveEvent.id}`);
             enrichMlbLiveFromSummary(dataset.liveGame, sumJson);
+            enrichLastGameTopPlayers('MLB', dataset.liveGame, meta, sumJson);
           } else if (sport === 'NBA' && activeLiveEvent.id) {
             const sumJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${activeLiveEvent.id}`);
             enrichNbaLiveFromSummary(dataset.liveGame, sumJson);
+            enrichLastGameTopPlayers('NBA', dataset.liveGame, meta, sumJson);
           } else if (sport === 'NHL' && activeLiveEvent.id) {
             const sumJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${activeLiveEvent.id}`);
             enrichNhlLiveFromSummary(dataset.liveGame, sumJson);
+            enrichLastGameTopPlayers('NHL', dataset.liveGame, meta, sumJson);
           } else if (sport === 'NFL' && activeLiveEvent.id) {
             const sumJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${activeLiveEvent.id}`);
             enrichNflLiveFromSummary(dataset.liveGame, sumJson);
+            enrichLastGameTopPlayers('NFL', dataset.liveGame, meta, sumJson);
           }
           liveFeedsConnected++;
         }
@@ -3166,70 +3234,90 @@
         }
 
         const isOffseasonCard = !isLive && (data.lastGame?.away?.abbr === '—' || String(data.lastGame?.date || '').includes('OFFSEASON'));
-        const gameTopPlayers = data.lastGame?.topPlayers || [];
+        const isRealLive = Boolean(data.hasRealLiveGame) && !state.previewLive;
+        const liveTopPlayers = isRealLive ? (data.liveGame?.topPlayers || []) : [];
+        const gameTopPlayers = isRealLive
+          ? liveTopPlayers
+          : (data.lastGame?.topPlayers || []);
         const seasonLeaderIndices = (sport === 'MLB' && isOffseasonCard)
           ? [0, 1, 4, 5]
           : (sport === 'NHL' && isOffseasonCard)
             ? [0, 1, 3, 2]
             : [0, 1, 2, 3];
-        const leaderItems = (!isOffseasonCard && gameTopPlayers.length > 0)
-          ? gameTopPlayers.map(tp => {
-              let displayName = tp.name;
-              if (tp.name && tp.name !== '—' && tp.name !== 'None') {
-                const parts = tp.name.trim().split(/\s+/);
-                displayName = parts.length > 1
-                  ? `${parts[0][0].toUpperCase()}. ${parts.slice(1).join(' ')}`
-                  : tp.name;
-              }
-              const statText = (sport === 'NFL' && tp.statLine1)
-                ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
-                : tp.stat;
-              return { label: tp.label, name: displayName, stat: statText };
-            })
-          : seasonLeaderIndices.map(idx => data.stats[idx]).filter(Boolean).map(st => {
-              let labelText = st.label;
-              let statVal = st.detail || st.value;
-              if (sport === 'NHL') {
-                if (st.label === 'GOALS AGAINST AVG') labelText = 'GAA';
-                if (st.label === 'SAVE PERCENTAGE') labelText = 'SAVE %';
-              } else if (sport === 'NBA') {
-                if (st.label === 'POINTS PER GAME') labelText = 'PTS/GAME';
-                if (st.label === 'REBOUNDS PER GAME') labelText = 'REB/GAME';
-                if (st.label === 'ASSISTS PER GAME') labelText = 'ASSISTS/GAME';
-                if (st.label === 'STEALS PER GAME') labelText = 'STLS/GAME';
-              } else if (sport === 'NFL') {
-                if (st.label === 'PASSING YARDS') labelText = 'PASS';
-                if (st.label === 'RUSHING YARDS') labelText = 'RUSH';
-                if (st.label === 'RECEIVING YARDS') labelText = 'REC';
-                if (st.label === 'TACKLES') labelText = 'TACKLES';
-              }
-              return {
-                label: labelText,
-                name: st.player,
-                stat: statVal
-              };
-            });
+        const leaderItems = isRealLive
+          ? (liveTopPlayers.length > 0
+              ? liveTopPlayers.map(tp => {
+                  let displayName = tp.name;
+                  if (tp.name && tp.name !== '—' && tp.name !== 'None') {
+                    const parts = tp.name.trim().split(/\s+/);
+                    displayName = parts.length > 1
+                      ? `${parts[0][0].toUpperCase()}. ${parts.slice(1).join(' ')}`
+                      : tp.name;
+                  }
+                  const statText = (sport === 'NFL' && tp.statLine1)
+                    ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
+                    : tp.stat;
+                  return { label: tp.label, name: displayName, stat: statText };
+                })
+              : [
+                  { label: 'LIVE', name: 'Syncing Stats', stat: '—' },
+                  { label: 'STATUS', name: 'Live Game Active', stat: '—' }
+                ])
+          : ((!isOffseasonCard && gameTopPlayers.length > 0)
+              ? gameTopPlayers.map(tp => {
+                  let displayName = tp.name;
+                  if (tp.name && tp.name !== '—' && tp.name !== 'None') {
+                    const parts = tp.name.trim().split(/\s+/);
+                    displayName = parts.length > 1
+                      ? `${parts[0][0].toUpperCase()}. ${parts.slice(1).join(' ')}`
+                      : tp.name;
+                  }
+                  const statText = (sport === 'NFL' && tp.statLine1)
+                    ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
+                    : tp.stat;
+                  return { label: tp.label, name: displayName, stat: statText };
+                })
+              : seasonLeaderIndices.map(idx => data.stats[idx]).filter(Boolean).map(st => {
+                  let labelText = st.label;
+                  let statVal = st.detail || st.value;
+                  if (sport === 'NHL') {
+                    if (st.label === 'GOALS AGAINST AVG') labelText = 'GAA';
+                    if (st.label === 'SAVE PERCENTAGE') labelText = 'SAVE %';
+                  } else if (sport === 'NBA') {
+                    if (st.label === 'POINTS PER GAME') labelText = 'PTS/GAME';
+                    if (st.label === 'REBOUNDS PER GAME') labelText = 'REB/GAME';
+                    if (st.label === 'ASSISTS PER GAME') labelText = 'ASSISTS/GAME';
+                    if (st.label === 'STEALS PER GAME') labelText = 'STLS/GAME';
+                  } else if (sport === 'NFL') {
+                    if (st.label === 'PASSING YARDS') labelText = 'PASS';
+                    if (st.label === 'RUSHING YARDS') labelText = 'RUSH';
+                    if (st.label === 'RECEIVING YARDS') labelText = 'REC';
+                    if (st.label === 'TACKLES') labelText = 'TACKLES';
+                  }
+                  return {
+                    label: labelText,
+                    name: st.player,
+                    stat: statVal
+                  };
+                }));
+
+        const strkColorClass = String(myStanding.strk || '').startsWith('W')
+          ? 'text-emerald-400'
+          : (String(myStanding.strk || '').startsWith('L') ? 'text-rose-400' : 'text-slate-400');
 
         const bottomLeadersHtml = `
-          <div class="w-full grid grid-cols-2 gap-x-3 gap-y-1">
-            ${leaderItems.map(item => `
-              <div class="bg-[#090d16] border border-slate-800/80 rounded-lg px-2.5 py-0.5 flex flex-col justify-center min-w-0">
-                <div class="text-[11px] xl:text-xs font-condensed font-bold tracking-wider truncate leading-tight">
+          <div class="grid grid-cols-2 gap-1.5 w-full">
+            ${leaderItems.slice(0, 4).map(item => `
+              <div class="bg-[#090d16] border border-slate-800/80 rounded-lg px-2.5 py-1 flex items-center justify-between gap-2 min-w-0">
+                <div class="text-[11px] font-condensed font-bold tracking-wider truncate min-w-0">
                   <span class="text-sky-400 uppercase">${item.label}:</span>
-                  <span class="text-white font-sans font-extrabold ml-1">${item.name}</span>
+                  <span class="text-white font-sans font-bold ml-1">${item.name}</span>
                 </div>
-                <div class="w-full text-center font-led text-base xl:text-lg font-bold text-amber-300 truncate leading-tight">${item.stat}</div>
+                <span class="font-led text-xs xl:text-sm font-bold text-amber-300 shrink-0">${item.stat}</span>
               </div>
             `).join('')}
           </div>
         `;
-
-        const strkText = String(myStanding.strk || '').toUpperCase();
-        const strkColorClass = strkText.startsWith('L')
-          ? 'text-rose-400'
-          : strkText.startsWith('W')
-            ? 'text-emerald-400'
-            : 'text-slate-400';
 
         return `
           <div
@@ -4446,7 +4534,6 @@
       }
 
       const data = state.sportDatasets[sport];
-      const oppMetaLine = [next.opponentRecord, next.opponentStanding].filter(Boolean).join(' • ');
       const countdownText = formatNextGameCountdown(sport, next.isoDate);
 
       return `
@@ -4465,12 +4552,6 @@
                 <div class="font-condensed text-2xl xl:text-3xl font-extrabold text-white leading-tight whitespace-normal min-w-0">${oppName}</div>
               </div>
             </div>
-
-            ${oppMetaLine ? `
-              <div class="pt-1.5 border-t border-slate-800/80 text-xs xl:text-sm font-led font-bold tracking-wider text-slate-300 uppercase">
-                ${oppMetaLine}
-              </div>
-            ` : ''}
           </div>
 
           <!-- Opponent Season Record Snapshot -->
@@ -4591,6 +4672,9 @@
 
       const crtEnabledEl = document.getElementById('settings-crt-enabled');
       if (crtEnabledEl) crtEnabledEl.checked = Boolean(state.crtMode);
+
+      const pollSecEl = document.getElementById('settings-live-poll-seconds');
+      if (pollSecEl) pollSecEl.value = String(state.livePollSeconds || 10);
     }
 
     function previewSettingsTeam(sport, abbr) {
@@ -4633,6 +4717,12 @@
       saveCrtModeSetting(state.crtMode);
       applyCrtModeClass();
 
+      const pollSecEl = document.getElementById('settings-live-poll-seconds');
+      const newPollSec = pollSecEl ? Number(pollSecEl.value) : 10;
+      state.livePollSeconds = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(newPollSec) ? newPollSec : 10;
+      saveLivePollSeconds(state.livePollSeconds);
+      startLiveDataPolling();
+
       closeSettingsModal();
       refreshAllSportsData();
     }
@@ -4655,6 +4745,137 @@
 
       const crtEnabledEl = document.getElementById('settings-crt-enabled');
       if (crtEnabledEl) crtEnabledEl.checked = false;
+
+      const pollSecEl = document.getElementById('settings-live-poll-seconds');
+      if (pollSecEl) pollSecEl.value = '10';
+    }
+
+    function readCurrentModalSettings() {
+      const sports = ['MLB', 'NBA', 'NHL', 'NFL'];
+      const followedTeams = {};
+      sports.forEach(sport => {
+        const sel = document.getElementById(`settings-select-${sport}`);
+        followedTeams[sport] = sel ? sel.value : state.followedTeams[sport];
+      });
+
+      const autoEnabledEl = document.getElementById('settings-autocycle-enabled');
+      const durations = {};
+      ['ALL', 'MLB', 'NBA', 'NHL', 'NFL'].forEach(v => {
+        const sel = document.getElementById(`settings-autocycle-${v}`);
+        durations[v] = sel ? Number(sel.value) : (state.autoCycle.durations?.[v] ?? 2);
+      });
+
+      const crtEnabledEl = document.getElementById('settings-crt-enabled');
+      const pollSecEl = document.getElementById('settings-live-poll-seconds');
+      const validPolls = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+      const rawPoll = pollSecEl ? Number(pollSecEl.value) : state.livePollSeconds;
+
+      return {
+        followedTeams,
+        autoCycle: {
+          enabled: autoEnabledEl ? Boolean(autoEnabledEl.checked) : Boolean(state.autoCycle.enabled),
+          durations
+        },
+        crtMode: crtEnabledEl ? Boolean(crtEnabledEl.checked) : Boolean(state.crtMode),
+        livePollSeconds: validPolls.includes(rawPoll) ? rawPoll : 10
+      };
+    }
+
+    function exportConfigJson() {
+      const current = readCurrentModalSettings();
+      const payload = {
+        app: 'scoreboard',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        ...current
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'scoreboard_config.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerImportConfigJson() {
+      const input = document.getElementById('settings-import-json-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleImportConfigJsonFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rawText = String(e.target?.result || '').replace(/^\uFEFF/, '');
+          const parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Invalid JSON structure');
+          }
+
+          if (parsed.followedTeams && typeof parsed.followedTeams === 'object') {
+            const updatedTeams = { ...state.followedTeams };
+            ['MLB', 'NBA', 'NHL', 'NFL'].forEach(sport => {
+              const incoming = parsed.followedTeams[sport];
+              if (incoming && typeof incoming === 'string') {
+                updatedTeams[sport] = incoming.toUpperCase();
+              }
+            });
+            state.followedTeams = updatedTeams;
+            saveFollowedTeams(updatedTeams);
+          }
+
+          if (parsed.autoCycle && typeof parsed.autoCycle === 'object') {
+            const validMins = [0, 1, 2, 3, 5, 10, 15];
+            const durations = { ...state.autoCycle.durations };
+            if (parsed.autoCycle.durations && typeof parsed.autoCycle.durations === 'object') {
+              ['ALL', 'MLB', 'NBA', 'NHL', 'NFL'].forEach(k => {
+                const val = Number(parsed.autoCycle.durations[k]);
+                if (validMins.includes(val)) durations[k] = val;
+              });
+            }
+            state.autoCycle = {
+              enabled: Boolean(parsed.autoCycle.enabled),
+              durations
+            };
+            saveAutoCycleSettings(state.autoCycle);
+          }
+
+          if (typeof parsed.crtMode === 'boolean') {
+            state.crtMode = parsed.crtMode;
+            saveCrtModeSetting(state.crtMode);
+            applyCrtModeClass();
+          }
+
+          const validPolls = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+          const incomingPoll = Number(parsed.livePollSeconds);
+          if (validPolls.includes(incomingPoll)) {
+            state.livePollSeconds = incomingPoll;
+            saveLivePollSeconds(state.livePollSeconds);
+          }
+
+          // Refresh modal inputs if open, then restart timers and reload data
+          const modal = document.getElementById('settings-modal');
+          if (modal && !modal.classList.contains('hidden')) {
+            openSettingsModal();
+          }
+          startAutoCycleTimer();
+          startLiveDataPolling();
+          refreshAllSportsData();
+        } catch (err) {
+          console.error('Failed to import scoreboard_config.json:', err);
+        }
+      };
+      reader.readAsText(file);
     }
 
     function startAutoCycleTimer() {
@@ -4720,72 +4941,208 @@
       return s[(v - 20) % 10] || s[v] || s[0];
     }
 
+    // =========================================================================
+    // 8b. AUTOMATIC LIVE GAME POLLING (Updates Score, Clock, Plays & Leaders)
+    // =========================================================================
+    async function pollLiveGamesOnly() {
+      if (state.isPollingLive || state.previewLive) return;
+      state.isPollingLive = true;
+      let anyUpdated = false;
+
+      try {
+        const sports = ['MLB', 'NBA', 'NHL', 'NFL'];
+        await Promise.all(sports.map(async sport => {
+          const dataset = state.sportDatasets[sport];
+          if (!dataset) return;
+          const cfg = SPORT_CONFIG[sport];
+          const meta = getTeamMeta(sport, state.followedTeams[sport]);
+
+          const scoreboardJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${cfg.leaguePath}/scoreboard`);
+          if (!scoreboardJson?.events?.length) return;
+
+          const activeLiveEvent = scoreboardJson.events.find(ev => {
+            const comps = ev.competitions?.[0]?.competitors || [];
+            const st = ev.competitions?.[0]?.status?.type?.state;
+            return st === 'in' && comps.some(c => matchTeamCodes(c.team, meta));
+          });
+
+          if (!activeLiveEvent) return;
+
+          const comp = activeLiveEvent.competitions[0];
+          const awayComp = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+          const homeComp = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+          const updatedLive = buildLiveGameFromEspn(sport, comp, awayComp, homeComp);
+
+          if (activeLiveEvent.id) {
+            const sumJson = await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${cfg.leaguePath}/summary?event=${activeLiveEvent.id}`);
+            if (sport === 'MLB') enrichMlbLiveFromSummary(updatedLive, sumJson);
+            else if (sport === 'NBA') enrichNbaLiveFromSummary(updatedLive, sumJson);
+            else if (sport === 'NHL') enrichNhlLiveFromSummary(updatedLive, sumJson);
+            else if (sport === 'NFL') enrichNflLiveFromSummary(updatedLive, sumJson);
+            enrichLastGameTopPlayers(sport, updatedLive, meta, sumJson);
+          }
+
+          dataset.hasRealLiveGame = true;
+          dataset.liveGame = updatedLive;
+          anyUpdated = true;
+        }));
+
+        if (anyUpdated) {
+          renderCurrentView();
+        }
+      } finally {
+        state.isPollingLive = false;
+      }
+    }
+
+    function startLiveDataPolling() {
+      if (state.livePollInterval) clearInterval(state.livePollInterval);
+      const intervalMs = (state.livePollSeconds || 10) * 1000;
+      state.livePollInterval = setInterval(() => {
+        pollLiveGamesOnly();
+      }, intervalMs);
+    }
+
     /**
-     * 9. NAVIGATION & D-PAD / KEYBOARD BINDINGS
+     * 9. NAVIGATION, VIEW SWITCHING & EVENT LISTENERS
      */
     function switchView(view) {
+      if (!view) return;
       state.activeView = view;
       renderCurrentView();
       startAutoCycleTimer();
     }
 
-    function toggleLivePreview() {
-      state.previewLive = !state.previewLive;
-      renderCurrentView();
-    }
+    function bindUiEventListeners() {
+      // Sport / All Sports tab buttons
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetView = btn.dataset.view;
+          if (targetView) switchView(targetView);
+        });
+      });
 
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
-    });
+      // Settings gear open button
+      const settingsOpenBtn = document.getElementById('settings-open-btn');
+      if (settingsOpenBtn) {
+        settingsOpenBtn.addEventListener('click', openSettingsModal);
+      }
 
-    document.getElementById('live-toggle-btn').addEventListener('click', toggleLivePreview);
-    document.getElementById('settings-open-btn').addEventListener('click', openSettingsModal);
-    document.getElementById('settings-close-btn').addEventListener('click', closeSettingsModal);
-    document.getElementById('settings-cancel-btn').addEventListener('click', closeSettingsModal);
-    document.getElementById('settings-save-btn').addEventListener('click', applySettingsModal);
-    document.getElementById('settings-reset-btn').addEventListener('click', resetSettingsToDefaults);
+      // Settings modal close / cancel / save / reset buttons
+      const settingsCloseBtn = document.getElementById('settings-close-btn');
+      if (settingsCloseBtn) {
+        settingsCloseBtn.addEventListener('click', closeSettingsModal);
+      }
 
-    document.addEventListener('keydown', e => {
-      const modalOpen = !document.getElementById('settings-modal').classList.contains('hidden');
-      if (modalOpen) {
+      const settingsCancelBtn = document.getElementById('settings-cancel-btn');
+      if (settingsCancelBtn) {
+        settingsCancelBtn.addEventListener('click', closeSettingsModal);
+      }
+
+      const settingsSaveBtn = document.getElementById('settings-save-btn');
+      if (settingsSaveBtn) {
+        settingsSaveBtn.addEventListener('click', applySettingsModal);
+      }
+
+      const settingsResetBtn = document.getElementById('settings-reset-btn');
+      if (settingsResetBtn) {
+        settingsResetBtn.addEventListener('click', resetSettingsToDefaults);
+      }
+
+      // Export / Import JSON config buttons
+      const exportJsonBtn = document.getElementById('settings-export-json-btn');
+      if (exportJsonBtn) {
+        exportJsonBtn.addEventListener('click', exportConfigJson);
+      }
+
+      const importJsonBtn = document.getElementById('settings-import-json-btn');
+      if (importJsonBtn) {
+        importJsonBtn.addEventListener('click', triggerImportConfigJson);
+      }
+
+      const importJsonInput = document.getElementById('settings-import-json-input');
+      if (importJsonInput) {
+        importJsonInput.addEventListener('change', handleImportConfigJsonFile);
+      }
+
+      // Preview Live toggle button inside Settings modal
+      const liveToggleBtn = document.getElementById('live-toggle-btn');
+      if (liveToggleBtn) {
+        liveToggleBtn.addEventListener('click', () => {
+          state.previewLive = !state.previewLive;
+          renderCurrentView();
+        });
+      }
+
+      // Close settings modal on backdrop click
+      const settingsModal = document.getElementById('settings-modal');
+      if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) closeSettingsModal();
+        });
+      }
+
+      // Keyboard Escape key closes settings modal
+      document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          e.preventDefault();
-          closeSettingsModal();
+          const modal = document.getElementById('settings-modal');
+          if (modal && !modal.classList.contains('hidden')) {
+            closeSettingsModal();
+          }
         }
-        return;
-      }
-
-      const focusables = Array.from(document.querySelectorAll('#tv-viewport .dpad-focusable')).filter(el => el.offsetParent !== null);
-      if (!focusables.length) return;
-
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        state.focusIndex = (state.focusIndex + 1) % focusables.length;
-        focusables[state.focusIndex].focus();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        state.focusIndex = (state.focusIndex - 1 + focusables.length) % focusables.length;
-        focusables[state.focusIndex].focus();
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        const views = ['ALL', 'MLB', 'NBA', 'NHL', 'NFL'];
-        const nextIdx = (views.indexOf(state.activeView) + (e.key === 'ArrowDown' ? 1 : -1) + views.length) % views.length;
-        switchView(views[nextIdx]);
-      } else if (e.key === 'Escape' && state.activeView !== 'ALL') {
-        e.preventDefault();
-        switchView('ALL');
-      } else if (e.key === 'Enter' && document.activeElement === document.body) {
-        e.preventDefault();
-        toggleLivePreview();
-      }
-    });
+      });
+    }
 
     // Boot Dashboard on Scoreboard Overview
     window.addEventListener('DOMContentLoaded', () => {
+      bindUiEventListeners();
       applyCrtModeClass();
       startAutoCycleTimer();
       refreshAllSportsData();
+      startLiveDataPolling();
+      resizeViewportStage();
     });
+
+    /* ---------------------------------------------------------
+       Responsive 1920x1080 Viewport Scaling + Anti-Burn-In Shift
+    --------------------------------------------------------- */
+    let burnInShift = { x: 0, y: 0 };
+
+    function resizeViewportStage() {
+      const vp = document.getElementById('tv-viewport');
+      if (!vp) return;
+      // Use full-size fluid 100vw x 100vh on desktop/full-screen displays (>= 1280px wide).
+      // Only scale a 1920x1080 virtual stage when a TV browser reports a smaller viewport width.
+      if (window.innerWidth >= 1280) {
+        vp.style.width = '100vw';
+        vp.style.height = '100vh';
+        vp.style.position = 'relative';
+        vp.style.left = '';
+        vp.style.top = '';
+        vp.style.transformOrigin = 'center center';
+        vp.style.transform = `translate(${burnInShift.x}px, ${burnInShift.y}px)`;
+      } else {
+        const sx = window.innerWidth / 1920;
+        const sy = window.innerHeight / 1080;
+        const scale = Math.min(sx, sy);
+        vp.style.width = '1920px';
+        vp.style.height = '1080px';
+        vp.style.position = 'fixed';
+        vp.style.left = '50%';
+        vp.style.top = '50%';
+        vp.style.transformOrigin = 'center center';
+        vp.style.transform = `translate(calc(-50% + ${burnInShift.x}px), calc(-50% + ${burnInShift.y}px)) scale(${scale})`;
+      }
+    }
+
+    window.addEventListener('resize', resizeViewportStage);
+    resizeViewportStage();
+
+    setInterval(() => {
+      burnInShift.x = Math.round((Math.random() - 0.5) * 8);
+      burnInShift.y = Math.round((Math.random() - 0.5) * 6);
+      resizeViewportStage();
+    }, 4 * 60 * 1000);
   </script>
 </body>
 </html>

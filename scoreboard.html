@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Scoreboard</title>
+  <title>Scoreboard v1.26</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1614,7 +1614,6 @@
               : threePmCat.sub
           };
         } else if (threePmTotalCat) {
-          // If ESPN returned total 3PM in the team leaders feed, compute per-game from team/player GP if available
           const gpCat = findFromCategories(['gamesPlayed', 'GP', 'Games Played']);
           const totalNum = parseFloat(threePmTotalCat.value) || 0;
           const gpNum = gpCat && gpCat.player === threePmTotalCat.player ? (parseFloat(gpCat.value) || 0) : 0;
@@ -3162,6 +3161,8 @@
           const awayScore = sport === 'MLB' ? last.away.r : last.away.score;
           const homeScore = sport === 'MLB' ? last.home.r : last.home.score;
           const nextOppAbbr = data.nextGame.opponentAbbr || '';
+          const nextOppRecord = data.nextGame.opponentRecord || '';
+          const nextOppStanding = data.nextGame.opponentStanding || (nextOppAbbr ? getTeamMeta(sport, nextOppAbbr).division : '');
 
           let leftBoxHtml = '';
           if (isOffseason) {
@@ -3196,20 +3197,26 @@
             `;
           } else {
             leftBoxHtml = `
-              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col justify-between min-w-0">
+              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 pt-2.5 pb-1.5 flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">
                   <span class="truncate">${last.date}</span>
                   <span class="px-2 py-0.5 rounded text-[11px] font-extrabold shrink-0 ml-1 ${last.teamWon ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${last.teamWon ? 'WIN' : 'LOSS'}</span>
                 </div>
-                <div class="my-auto flex items-center justify-between gap-2 py-1 min-w-0">
-                  <div class="flex items-center gap-2 shrink-0">
-                    ${logoImgTag(sport, last.away.abbr, 'w-7 h-7 xl:w-8 xl:h-8 object-contain')}
-                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.away.abbr} <span class="font-led text-2xl xl:text-3xl ${awayScore > homeScore ? 'text-amber-300' : 'text-white'}">${awayScore}</span></span>
+                <div class="flex-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1 pb-0.5 min-w-0">
+                  <div class="flex flex-col items-center justify-center h-full min-w-0">
+                    <div class="flex items-center justify-center gap-2 min-w-0 my-auto">
+                      ${logoImgTag(sport, last.away.abbr, 'w-10 h-10 xl:w-11 xl:h-11 object-contain')}
+                      <span class="font-condensed text-2xl xl:text-3xl font-extrabold text-slate-100 leading-none tracking-wide">${last.away.abbr}</span>
+                    </div>
+                    <div class="font-led text-3xl xl:text-4xl font-bold leading-none mt-2 mb-2.5 ${awayScore > homeScore ? 'text-amber-300' : 'text-white'}">${awayScore}</div>
                   </div>
-                  <span class="text-slate-600 font-bold text-sm shrink-0">VS</span>
-                  <div class="flex items-center gap-2 shrink-0">
-                    ${logoImgTag(sport, last.home.abbr, 'w-7 h-7 xl:w-8 xl:h-8 object-contain')}
-                    <span class="font-condensed text-xl xl:text-2xl font-bold text-slate-200 whitespace-nowrap">${last.home.abbr} <span class="font-led text-2xl xl:text-3xl ${homeScore > awayScore ? 'text-amber-300' : 'text-white'}">${homeScore}</span></span>
+                  <span class="text-slate-500 font-condensed font-bold text-base xl:text-lg px-1">VS</span>
+                  <div class="flex flex-col items-center justify-center h-full min-w-0">
+                    <div class="flex items-center justify-center gap-2 min-w-0 my-auto">
+                      ${logoImgTag(sport, last.home.abbr, 'w-10 h-10 xl:w-11 xl:h-11 object-contain')}
+                      <span class="font-condensed text-2xl xl:text-3xl font-extrabold text-slate-100 leading-none tracking-wide">${last.home.abbr}</span>
+                    </div>
+                    <div class="font-led text-3xl xl:text-4xl font-bold leading-none mt-2 mb-2.5 ${homeScore > awayScore ? 'text-amber-300' : 'text-white'}">${homeScore}</div>
                   </div>
                 </div>
               </div>
@@ -3219,14 +3226,22 @@
           matchupHtml = `
             <div class="grid grid-cols-2 gap-3 h-full">
               ${leftBoxHtml}
-              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col justify-between min-w-0">
+              <div class="h-full bg-[#090d16] border border-slate-800/90 rounded-xl px-4 pt-2.5 pb-1.5 flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider shrink-0">
                   <span class="text-sky-400 shrink-0">${isOffseason && sport === 'MLB' ? 'OPENING DAY' : 'NEXT GAME'}</span>
                   <span class="text-amber-300 truncate ml-2">${data.nextGame.date}</span>
                 </div>
-                <div class="my-auto flex items-center gap-2.5 py-1 min-w-0">
-                  ${nextOppAbbr ? logoImgTag(sport, nextOppAbbr, 'w-8 h-8 xl:w-9 xl:h-9 object-contain') : ''}
-                  <div class="font-condensed text-xl xl:text-2xl font-bold text-white truncate">${data.nextGame.opponent}</div>
+                <div class="flex-1 flex flex-col items-center justify-center pt-1 pb-0.5 min-w-0 w-full">
+                  <div class="flex items-center justify-center gap-2.5 min-w-0 max-w-full my-auto">
+                    ${nextOppAbbr ? logoImgTag(sport, nextOppAbbr, 'w-8 h-8 xl:w-9 xl:h-9 object-contain') : ''}
+                    <div class="font-condensed text-xl xl:text-2xl font-bold text-white leading-tight truncate">${data.nextGame.opponent}</div>
+                  </div>
+                  ${nextOppAbbr ? `
+                    <div class="w-4/5 max-w-[260px] bg-[#141c2c] border border-slate-700/80 rounded-lg px-3 py-1.5 mt-3 mb-0.5 flex flex-col items-center justify-center text-center shadow-inner shrink-0">
+                      <span class="font-led text-xl xl:text-2xl font-bold text-white leading-tight">${nextOppRecord || '—'}</span>
+                      <span class="text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate max-w-full mt-0.5">${nextOppStanding}</span>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
             </div>
@@ -3307,15 +3322,21 @@
 
         const bottomLeadersHtml = `
           <div class="grid grid-cols-2 gap-1.5 w-full">
-            ${leaderItems.slice(0, 4).map(item => `
-              <div class="bg-[#090d16] border border-slate-800/80 rounded-lg px-2.5 py-1 flex items-center justify-between gap-2 min-w-0">
-                <div class="text-[11px] font-condensed font-bold tracking-wider truncate min-w-0">
+            ${leaderItems.slice(0, 4).map(item => {
+              const statLen = String(item.stat || '').length;
+              const statSizeClass = statLen > 24
+                ? 'text-[10px] xl:text-[11px]'
+                : (statLen > 18 ? 'text-[11px] xl:text-xs' : 'text-xs xl:text-sm');
+              return `
+              <div class="bg-[#090d16] border border-slate-800/80 rounded-lg px-2.5 py-0.5 flex items-center justify-between gap-2 min-w-0">
+                <div class="text-sm xl:text-base font-condensed font-bold tracking-wider truncate min-w-0 leading-none">
                   <span class="text-sky-400 uppercase">${item.label}:</span>
                   <span class="text-white font-sans font-bold ml-1">${item.name}</span>
                 </div>
-                <span class="font-led text-xs xl:text-sm font-bold text-amber-300 shrink-0">${item.stat}</span>
+                <span class="font-led ${statSizeClass} font-bold text-amber-300 shrink-0 whitespace-nowrap leading-none">${item.stat}</span>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `;
 
@@ -3347,11 +3368,11 @@
               </div>
             </div>
 
-            <div class="flex-1 py-1.5 min-h-0 flex flex-col justify-center">
+            <div class="flex-1 py-1 min-h-0 flex flex-col justify-center">
               ${matchupHtml}
             </div>
 
-            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between shrink-0">
+            <div class="pt-0.5 border-t border-slate-800/80 flex items-center justify-between shrink-0">
               ${bottomLeadersHtml}
             </div>
           </div>
@@ -3715,10 +3736,10 @@
             </div>
 
             <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-4">
-                <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
-                  ${logoImgTag('NBA', g.away.abbr, 'w-8 h-8 object-contain')}
-                  <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+                <div class="flex items-center justify-center gap-3 mb-2.5 w-full -mt-1">
+                  ${logoImgTag('NBA', g.away.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                  <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.away.abbr}</span>
                 </div>
                 <div class="led-housing w-full py-3 rounded-lg text-center">
                   <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.away.score).padStart(3, ' ')}</span>
@@ -3779,10 +3800,10 @@
                 </div>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-4">
-                <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
-                  ${logoImgTag('NBA', g.home.abbr, 'w-8 h-8 object-contain')}
-                  <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+                <div class="flex items-center justify-center gap-3 mb-2.5 w-full -mt-1">
+                  ${logoImgTag('NBA', g.home.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                  <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.home.abbr}</span>
                 </div>
                 <div class="led-housing w-full py-3 rounded-lg text-center">
                   <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.home.score).padStart(3, ' ')}</span>
@@ -3840,11 +3861,11 @@
             </div>
 
             <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayPp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-4">
-                <div class="flex items-center justify-between gap-2 mb-2 w-full px-1">
-                  <div class="flex items-center gap-2.5">
-                    ${logoImgTag('NHL', g.away.abbr, 'w-8 h-8 object-contain')}
-                    <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${awayPp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+                <div class="flex items-center justify-between gap-2 mb-2.5 w-full px-1 -mt-1">
+                  <div class="flex items-center gap-3">
+                    ${logoImgTag('NHL', g.away.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                    <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.away.abbr}</span>
                   </div>
                   <div class="flex items-center gap-1.5 bg-[#131720] border ${awayPp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2.5 py-1" title="Power Play Indicator">
                     <span class="period-bulb ${awayPp ? 'lit' : ''}"></span>
@@ -3910,11 +3931,11 @@
                 </div>
               </div>
 
-              <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homePp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl p-4">
-                <div class="flex items-center justify-between gap-2 mb-2 w-full px-1">
-                  <div class="flex items-center gap-2.5">
-                    ${logoImgTag('NHL', g.home.abbr, 'w-8 h-8 object-contain')}
-                    <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+              <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${homePp ? 'border-red-500/75' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+                <div class="flex items-center justify-between gap-2 mb-2.5 w-full px-1 -mt-1">
+                  <div class="flex items-center gap-3">
+                    ${logoImgTag('NHL', g.home.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                    <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.home.abbr}</span>
                   </div>
                   <div class="flex items-center gap-1.5 bg-[#131720] border ${homePp ? 'border-red-500/80 bg-red-950/30' : 'border-slate-800'} rounded-lg px-2.5 py-1" title="Power Play Indicator">
                     <span class="period-bulb ${homePp ? 'lit' : ''}"></span>
@@ -3969,11 +3990,11 @@
           </div>
 
           <div class="grid grid-cols-12 gap-4 items-center my-auto py-1.5">
-            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-4">
-              <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
+            <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${awayHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+              <div class="flex items-center justify-center gap-3 mb-2.5 w-full -mt-1">
                 ${awayHasPoss ? footballSvg : ''}
-                ${logoImgTag('NFL', g.away.abbr, 'w-8 h-8 object-contain')}
-                <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.away.abbr}</span>
+                ${logoImgTag('NFL', g.away.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.away.abbr}</span>
               </div>
               <div class="led-housing w-full py-3 rounded-lg text-center">
                 <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.away.score).padStart(2, '0')}</span>
@@ -4045,11 +4066,11 @@
               </div>
             </div>
 
-            <div class="col-span-4 flex flex-col items-center bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl p-4">
-              <div class="flex items-center justify-center gap-2.5 mb-2 w-full">
+            <div class="col-span-4 flex flex-col items-center justify-end bg-[#0d0f14] border ${homeHasPoss ? 'border-amber-500/70' : 'border-slate-800'} rounded-xl px-4 pt-3 pb-4 -mt-6">
+              <div class="flex items-center justify-center gap-3 mb-2.5 w-full -mt-1">
                 ${homeHasPoss ? footballSvg : ''}
-                ${logoImgTag('NFL', g.home.abbr, 'w-8 h-8 object-contain')}
-                <span class="font-condensed text-3xl xl:text-4xl font-extrabold tracking-widest text-white">${g.home.abbr}</span>
+                ${logoImgTag('NFL', g.home.abbr, 'w-12 h-12 xl:w-14 xl:h-14 object-contain')}
+                <span class="font-condensed text-4xl xl:text-5xl font-extrabold tracking-widest text-white leading-none">${g.home.abbr}</span>
               </div>
               <div class="led-housing w-full py-3 rounded-lg text-center">
                 <span class="font-led text-6xl xl:text-7xl font-bold led-digits-amber leading-none">${String(g.home.score).padStart(2, '0')}</span>
@@ -4457,13 +4478,17 @@
                   const combinedStatText = (sport === 'NFL' && tp.statLine1)
                     ? (tp.statLine2 ? `${tp.statLine1} (${tp.statLine2})` : tp.statLine1)
                     : tp.stat;
+                  const statLen = String(combinedStatText || '').length;
+                  const statSizeClass = statLen > 24
+                    ? 'text-xs xl:text-sm'
+                    : (statLen > 19 ? 'text-sm xl:text-base' : 'text-lg xl:text-xl');
                   return `
-                    <div class="bg-[#141d2f] border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col justify-center min-w-0">
-                      <div class="text-xs xl:text-sm font-condensed font-bold tracking-wider truncate leading-tight">
+                    <div class="bg-[#141d2f] border border-slate-800 rounded-lg px-3 py-1 flex flex-col justify-center min-w-0">
+                      <div class="text-sm xl:text-base font-condensed font-bold tracking-wider truncate leading-none">
                         <span class="text-sky-400 uppercase">${tp.label}:</span>
                         <span class="text-white font-sans font-extrabold ml-1">${displayPlayerName}</span>
                       </div>
-                      <div class="w-full text-center font-led text-lg xl:text-xl font-bold text-amber-300 truncate leading-tight mt-0.5">${combinedStatText}</div>
+                      <div class="w-full text-center font-led ${statSizeClass} font-bold text-amber-300 truncate leading-tight mt-0.5">${combinedStatText}</div>
                     </div>
                   `;
                 }).join('')}
@@ -4609,7 +4634,7 @@
           </div>
 
           <div class="my-auto flex items-center justify-center">
-            <div class="font-led text-4xl xl:text-5xl font-bold text-white tracking-tight leading-none">${displayVal}</div>
+            <div class="font-led ${String(displayVal || '').length > 6 ? 'text-2xl xl:text-3xl' : (String(displayVal || '').length > 4 ? 'text-3xl xl:text-4xl' : 'text-4xl xl:text-5xl')} font-bold text-white tracking-tight leading-none">${displayVal}</div>
           </div>
 
           <div class="w-full border-t border-slate-800/90 pt-1.5 flex flex-col items-center justify-center">

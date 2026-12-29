@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1920, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Scoreboard v1.26</title>
+  <title>Scoreboard v1.29</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -572,9 +572,9 @@
        FOLLOWED TEAMS SETTINGS MODAL (SELECT FAVORITE TEAM FOR EACH SPORT)
        ======================================================================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
-    <div class="w-full max-w-4xl bg-[#0f1523] border-2 border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="w-full max-w-4xl max-h-[86vh] bg-[#0f1523] border-2 border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
       <!-- Modal Header -->
-      <div class="flex items-center justify-between px-6 py-4 bg-[#141c2e] border-b border-slate-800">
+      <div class="flex items-center justify-between px-6 py-4 bg-[#141c2e] border-b border-slate-800 shrink-0">
         <div class="flex items-center gap-3">
           <span class="w-2 h-7 rounded-full bg-sky-400"></span>
           <div>
@@ -587,6 +587,8 @@
         </button>
       </div>
 
+      <!-- Scrollable Settings Body -->
+      <div class="flex-1 min-h-0 overflow-y-auto">
       <!-- 2x2 League Team Selectors with Live Logo Preview -->
       <div id="settings-selectors-grid" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- Populated dynamically with all 30/32 real official teams per sport -->
@@ -736,8 +738,37 @@
         </div>
       </div>
 
+      <!-- API & Service Status Diagnostics Cards -->
+      <div class="px-6 pb-5">
+        <div class="bg-[#131b2e] border border-slate-700/90 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <div class="font-condensed text-lg font-bold tracking-wide text-white uppercase">API &amp; SERVICE STATUS</div>
+                <p class="text-xs text-slate-400">Live connectivity check for all ESPN API endpoints and logo services used by Scoreboard.</p>
+              </div>
+            </div>
+
+            <button id="settings-test-apis-btn" type="button" class="dpad-focusable px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/50 transition">
+              ↻ TEST &amp; REFRESH
+            </button>
+          </div>
+
+          <div id="settings-api-status-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800/90">
+            <!-- Populated dynamically with live status cards -->
+          </div>
+        </div>
+      </div>
+
+      </div>
+
       <!-- Modal Footer Actions -->
-      <div class="px-6 py-4 bg-[#0b101b] border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="px-6 py-4 bg-[#0b101b] border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="flex flex-wrap items-center gap-2.5">
           <button id="settings-reset-btn" class="dpad-focusable px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700">
             RESET TO DEFAULTS
@@ -1079,7 +1110,8 @@
       liveClockInterval: null,
       livePollInterval: null,
       isPollingLive: false,
-      focusIndex: 0
+      focusIndex: 0,
+      apiStatuses: {}
     };
 
     /**
@@ -4646,6 +4678,143 @@
       }).join('');
     }
 
+    const API_SERVICE_DEFS = [
+      { id: 'MLB_SB', label: 'MLB Scoreboard & Live', getUrl: () => 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard' },
+      { id: 'NBA_SB', label: 'NBA Scoreboard & Live', getUrl: () => 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' },
+      { id: 'NHL_SB', label: 'NHL Scoreboard & Live', getUrl: () => 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard' },
+      { id: 'NFL_SB', label: 'NFL Scoreboard & Live', getUrl: () => 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard' },
+      { id: 'STANDINGS', label: 'Division Standings API', getUrl: () => 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings' },
+      { id: 'LOGOS', label: 'ESPN Team Logos CDN', type: 'image', getUrl: () => 'https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png' }
+    ];
+
+    function renderApiStatusCards() {
+      const grid = document.getElementById('settings-api-status-grid');
+      if (!grid) return;
+
+      grid.innerHTML = API_SERVICE_DEFS.map(svc => {
+        const st = state.apiStatuses[svc.id] || { state: 'untested', detail: 'UNTESTED', ms: null };
+        let pillClass = 'bg-slate-800 text-slate-400 border-slate-700';
+        if (st.state === 'testing') {
+          pillClass = 'bg-amber-500/15 text-amber-300 border-amber-500/40 animate-pulse';
+        } else if (st.state === 'ok') {
+          pillClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+        } else if (st.state === 'err') {
+          pillClass = 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+        }
+
+        const timeLabel = st.ms !== null && st.ms !== undefined ? `${st.ms}ms` : '—';
+        return `
+          <div class="bg-[#090d16] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-200 truncate">${svc.label}</div>
+              <div class="text-[10px] font-led text-slate-500 truncate">${timeLabel}</div>
+            </div>
+            <button type="button" onclick="testSingleApiService('${svc.id}')" class="dpad-focusable px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider shrink-0 cursor-pointer hover:brightness-125 transition ${pillClass}" title="Click to test ${svc.label} (${st.error || st.detail})">
+              ${st.detail}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function testSingleApiService(svcId) {
+      const svc = API_SERVICE_DEFS.find(s => s.id === svcId);
+      if (!svc) return;
+
+      state.apiStatuses[svc.id] = { state: 'testing', detail: 'TESTING...', ms: null };
+      renderApiStatusCards();
+
+      const start = performance.now();
+      const url = svc.getUrl();
+      if (svc.type === 'image') {
+        await new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            const ms = Math.round(performance.now() - start);
+            state.apiStatuses[svc.id] = { state: 'ok', detail: 'OK', ms };
+            resolve();
+          };
+          img.onerror = () => {
+            const ms = Math.round(performance.now() - start);
+            state.apiStatuses[svc.id] = { state: 'err', detail: 'FAILED', ms, error: 'Image failed to load' };
+            resolve();
+          };
+          img.src = `${url}?_ts=${Date.now()}`;
+        });
+      } else {
+        try {
+          const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
+          const ms = Math.round(performance.now() - start);
+          if (!res.ok) {
+            state.apiStatuses[svc.id] = { state: 'err', detail: `HTTP ${res.status}`, ms, error: `HTTP ${res.status}` };
+          } else {
+            const json = await res.json();
+            const count = Array.isArray(json?.events) ? json.events.length : (Array.isArray(json?.children) ? json.children.length : null);
+            state.apiStatuses[svc.id] = { state: 'ok', detail: count !== null ? `OK (${count})` : 'OK', ms };
+          }
+        } catch (err) {
+          const ms = Math.round(performance.now() - start);
+          state.apiStatuses[svc.id] = { state: 'err', detail: 'FAILED', ms, error: String(err) };
+        }
+      }
+      renderApiStatusCards();
+    }
+
+    async function testAllApiServices() {
+      const btn = document.getElementById('settings-test-apis-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'TESTING...';
+      }
+
+      API_SERVICE_DEFS.forEach(svc => {
+        state.apiStatuses[svc.id] = { state: 'testing', detail: 'TESTING...', ms: null };
+      });
+      renderApiStatusCards();
+
+      await Promise.all(API_SERVICE_DEFS.map(async svc => {
+        const start = performance.now();
+        const url = svc.getUrl();
+        if (svc.type === 'image') {
+          await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+              const ms = Math.round(performance.now() - start);
+              state.apiStatuses[svc.id] = { state: 'ok', detail: 'OK', ms };
+              resolve();
+            };
+            img.onerror = () => {
+              const ms = Math.round(performance.now() - start);
+              state.apiStatuses[svc.id] = { state: 'err', detail: 'FAILED', ms, error: 'Image failed to load' };
+              resolve();
+            };
+            img.src = `${url}?_ts=${Date.now()}`;
+          });
+        } else {
+          try {
+            const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
+            const ms = Math.round(performance.now() - start);
+            if (!res.ok) {
+              state.apiStatuses[svc.id] = { state: 'err', detail: `HTTP ${res.status}`, ms, error: `HTTP ${res.status}` };
+            } else {
+              const json = await res.json();
+              const count = Array.isArray(json?.events) ? json.events.length : (Array.isArray(json?.children) ? json.children.length : null);
+              state.apiStatuses[svc.id] = { state: 'ok', detail: count !== null ? `OK (${count})` : 'OK', ms };
+            }
+          } catch (err) {
+            const ms = Math.round(performance.now() - start);
+            state.apiStatuses[svc.id] = { state: 'err', detail: 'FAILED', ms, error: String(err) };
+          }
+        }
+        renderApiStatusCards();
+      }));
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '↻ TEST & REFRESH';
+      }
+    }
+
     /**
      * 7. FOLLOWED TEAMS SETTINGS MODAL LOGIC
      */
@@ -4700,6 +4869,8 @@
 
       const pollSecEl = document.getElementById('settings-live-poll-seconds');
       if (pollSecEl) pollSecEl.value = String(state.livePollSeconds || 10);
+
+      renderApiStatusCards();
     }
 
     function previewSettingsTeam(sport, abbr) {
@@ -5074,6 +5245,11 @@
         settingsResetBtn.addEventListener('click', resetSettingsToDefaults);
       }
 
+      const testApisBtn = document.getElementById('settings-test-apis-btn');
+      if (testApisBtn) {
+        testApisBtn.addEventListener('click', testAllApiServices);
+      }
+
       // Export / Import JSON config buttons
       const exportJsonBtn = document.getElementById('settings-export-json-btn');
       if (exportJsonBtn) {
@@ -5124,6 +5300,7 @@
       applyCrtModeClass();
       startAutoCycleTimer();
       refreshAllSportsData();
+      testAllApiServices();
       startLiveDataPolling();
       resizeViewportStage();
     });
